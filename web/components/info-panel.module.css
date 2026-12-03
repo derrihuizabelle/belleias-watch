@@ -56,8 +56,17 @@
   gap: 8px;
 }
 
-.phases {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Start, peak and end stack as rows, like the population stats, so long dates never wrap. */
+.phases > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.phases dd {
+  justify-items: end;
+  text-align: end;
 }
 
 .phase dt,
