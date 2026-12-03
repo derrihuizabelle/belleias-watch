@@ -1,6 +1,6 @@
-"""Summarise each year's whale season from the raw GBIF CSVs.
+"""Summarise each year's humpback season from the raw GBIF CSVs.
 
-For every species/region/year with enough dated records it prints:
+For every region/year with enough dated records it prints:
   n      records with a trustworthy date
   days   distinct observation days (a crude proxy for observation effort)
   src    distinct datasets
@@ -31,7 +31,7 @@ def as_date(doy):
 
 
 def main():
-    for species in ("humpback", "southern_right"):
+    for species in ("humpback",):
         records, dropped = load(species)
         by_key = defaultdict(list)
         for r in records:

@@ -1,4 +1,4 @@
-"""Download whale occurrences in Brazil from the GBIF API into data/raw/*.csv.
+"""Download humpback whale occurrences in Brazil from the GBIF API into data/raw/*.csv.
 
 Exploration only: answers "how much data is there?" before any modelling.
 Standard library only, so it runs on any Python 3.9+ without installs.
@@ -21,7 +21,6 @@ MAX_ATTEMPTS = 8
 
 SPECIES = {
     "humpback": 5220086,      # Megaptera novaeangliae (jubarte)
-    "southern_right": 2440332,  # Eubalaena australis (franca)
 }
 
 FIELDS = [

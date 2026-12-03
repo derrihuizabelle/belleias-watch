@@ -23,7 +23,7 @@ python3 models/explore/season_summary.py  # per-region, per-year season start, p
 
 Findings that shaped the plan:
 
-- **Species.** Humpback whales have about 8,500 records and 18 usable seasons around Abrolhos (BA-ES). Southern right whales have only about 380, which is too few, so humpbacks come first.
+- **Data volume.** There are about 8,500 humpback records in Brazil and 18 usable seasons around Abrolhos (BA-ES).
 - **Regions by latitude.** Happywhale, the largest source, has no state field, so each record's region comes from its latitude.
 - **Bulk dates dropped.** Some datasets file hundreds of records under a single report date. These would fake a one-day season, so they are excluded from the date statistics.
 - **Individuals, not just sightings.** Happywhale photo-identifies whales. Whales resighted across seasons allow a mark-recapture estimate of the population.
