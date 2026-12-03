@@ -1,7 +1,7 @@
 import datetime as dt
 
 from belleias.occurrences import Record
-from belleias.web_export import calendar, latest, seasonal
+from belleias.web_export import calendar, latest, seasonal, seasonal_path
 
 
 def rec(date, lat, lon):
@@ -51,3 +51,14 @@ def test_map_region_splits_the_nordeste_and_skips_oceanic_islands():
     assert map_region(recife) == "AL-RN"
     assert map_region(salvador) == "SE-BA"
     assert map_region(noronha) is None
+
+
+def test_seasonal_path_snaps_nodes_and_cuts_the_path_between_them():
+    # A straight "coast" from south to north, and two regions listed north to south.
+    path = [[-40.0, lat] for lat in range(-30, -9)]
+    regions = [{"region": "N", "records": 10, "lat": -12.2, "lon": -39.0},
+               {"region": "S", "records": 50, "lat": -27.9, "lon": -41.5}]
+    (piece,) = seasonal_path(regions, path)
+    assert (piece["from"], piece["to"], piece["records"]) == ("S", "N", 10)
+    assert piece["coords"][0] == [-40.0, -28] and piece["coords"][-1] == [-40.0, -12]
+    assert regions[1]["line_lat"] == -28 and regions[0]["line_lat"] == -12

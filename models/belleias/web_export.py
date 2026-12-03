@@ -18,6 +18,7 @@ can show them next to the map. Run after the models:
 
 import datetime as dt
 import json
+import math
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -42,7 +43,10 @@ MAP_REGIONS = [
 ]
 # East of this longitude are the oceanic islands (Fernando de Noronha, Atol das
 # Rocas), ~350 km off the coast; they are left out of the coastal line.
-COAST_EAST_LON = -34.0                      # degrees of latitude around the median for the longitude
+COAST_EAST_LON = -34.0
+# An offshore copy of the coastline (see explore/build_coast.py): the seasonal
+# line follows it between regional nodes instead of cutting straight across land.
+COAST_PATH = Path(__file__).with_name("coast_path.json")                      # degrees of latitude around the median for the longitude
 
 
 def latest(records, n=LATEST):
@@ -119,6 +123,30 @@ def calendar(records):
     return out
 
 
+def snap(path, lat, lon):
+    """Index of the path vertex nearest to (lat, lon), with longitude scaled by latitude."""
+    k = math.cos(math.radians(lat))
+    return min(range(len(path)), key=lambda i: math.hypot((path[i][0] - lon) * k, path[i][1] - lat))
+
+
+def seasonal_path(regions, path):
+    """Put each region's node on the offshore coastal path (its nearest point to
+    the region's median position) and cut the path between consecutive nodes,
+    south to north. Adds line_lat/line_lon to each region; returns the pieces,
+    each weighted by the smaller record count of its two ends."""
+    nodes = [r for r in reversed(regions) if "lat" in r]  # calendar lists them north to south
+    idx = [snap(path, r["lat"], r["lon"]) for r in nodes]
+    for r, i in zip(nodes, idx):
+        r["line_lon"], r["line_lat"] = path[i]
+    pieces = []
+    for (a, ia), (b, ib) in zip(zip(nodes, idx), zip(nodes[1:], idx[1:])):
+        lo, hi = sorted((ia, ib))
+        coords = path[lo:hi + 1] if ia <= ib else path[lo:hi + 1][::-1]
+        pieces.append({"from": a["region"], "to": b["region"], "records": min(a["records"], b["records"]),
+                       "coords": coords})
+    return pieces
+
+
 def read_prediction(name):
     path = DATA_DIR / "predictions" / name
     return json.loads(path.read_text()) if path.exists() else None
@@ -126,11 +154,13 @@ def read_prediction(name):
 
 def main():
     records, _ = load("humpback")
+    regions = calendar(records)
     data = {
         "generated": dt.date.today().isoformat(),
         "source": "GBIF occurrence records (CC BY 4.0): Happywhale, ICMBio (SISBio), iNaturalist and others",
         "latest": latest(records),
-        "calendar": {"first_season": FIRST_SEASON, "regions": calendar(records)},
+        "calendar": {"first_season": FIRST_SEASON, "regions": regions},
+        "seasonal_path": seasonal_path(regions, json.loads(COAST_PATH.read_text())),
         "seasonal": {"first_season": FIRST_SEASON, "months": seasonal(records)},
         "season_dates": read_prediction("season_dates.json"),
         "population": read_prediction("population.json"),

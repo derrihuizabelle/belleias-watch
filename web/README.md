@@ -36,7 +36,9 @@ Restart `npm run dev` (or rebuild) after regenerating the file.
 - **Seasonal shift (observed)**: a dashed line through the median position of each region's
   sightings since 2015, south to north (SC-RS → RJ-SP → Abrolhos → SE-BA → AL-RN), in the order the
   season peaks there. Each node is labelled with its region, peak month and record count.
-  The Nordeste is split at 10°S, and oceanic islands (Fernando de Noronha) are left out. Colour and width show
+  The Nordeste is split at 10°S, and oceanic islands (Fernando de Noronha) are left out.
+  The line follows an offshore copy of the coastline (Natural Earth, ~20 km out to sea), with each
+  node drawn at its nearest point on that path. Colour and width show
   how many records back each part (a segment uses the smaller of its two ends), so the south, with
   few records, is drawn faint and thin. It is built from scattered sightings, not tracked whales,
   and is not a route prediction.

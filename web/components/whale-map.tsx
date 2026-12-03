@@ -74,7 +74,7 @@ function overlaySources(layers: MapLayers): Record<string, SourceSpecification> 
         type: "FeatureCollection",
         features: layers.centres.segments.map((s) => ({
           type: "Feature" as const,
-          geometry: { type: "LineString" as const, coordinates: [s.from, s.to] },
+          geometry: { type: "LineString" as const, coordinates: s.coords },
           properties: { records: s.records },
         })),
       },

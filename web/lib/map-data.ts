@@ -26,6 +26,9 @@ type CalendarRegion = {
   /** Median position of the region's sightings. */
   lat: number;
   lon: number;
+  /** Where the node is drawn: the nearest point on the offshore coastal path. */
+  line_lat: number;
+  line_lon: number;
   peak_month: number;
   /** `share` is the month's fraction of the region's own records. */
   months: { month: number; records: number; share: number }[];
@@ -33,8 +36,8 @@ type CalendarRegion = {
 
 /** One regional centre on the seasonal line, labelled "region · peak month" over its record count. */
 export type CentreMarker = { label: string; lat: number; lon: number; records: number };
-/** A stretch of the seasonal line; `records` is the smaller count of its two ends. */
-export type CentreSegment = { from: [number, number]; to: [number, number]; records: number };
+/** A stretch of the seasonal line along the coast; `records` is the smaller count of its two ends. */
+export type CentreSegment = { coords: [number, number][]; records: number };
 
 /** Where the middle 80% of one month's sightings fall, north to south (shown as a chart, not on the map). */
 export type MonthSpread = { label: string; centre: number; south: number; north: number; records: number };
@@ -67,6 +70,8 @@ const data = raw as unknown as {
   source: string;
   latest: Sighting[];
   calendar: { first_season: number; regions: CalendarRegion[] };
+  /** The seasonal line, south to north: offshore coastal path cut between regional nodes. */
+  seasonal_path: { from: string; to: string; records: number; coords: [number, number][] }[];
   seasonal: { first_season: number; months: MonthCentre[] };
   season_dates: {
     region: string;
@@ -120,7 +125,7 @@ function buildMapLayers(): RawMapLayers {
     north = Math.max(north, lat);
   };
   for (const s of sightings) extend(s.lon, s.lat);
-  for (const r of regions) extend(r.lon, r.lat);
+  for (const r of regions) extend(r.line_lon, r.line_lat);
 
   return {
     sightings,
@@ -128,14 +133,10 @@ function buildMapLayers(): RawMapLayers {
     oldestDate,
     maxAgeDays,
     centres: {
-      segments: regions.slice(1).map((r, i) => ({
-        from: [regions[i].lon, regions[i].lat],
-        to: [r.lon, r.lat],
-        records: Math.min(regions[i].records, r.records),
-      })),
+      segments: data.seasonal_path.map((p) => ({ coords: p.coords, records: p.records })),
       markers: regions.map((r) => ({
-        lat: r.lat,
-        lon: r.lon,
+        lat: r.line_lat,
+        lon: r.line_lon,
         records: r.records,
         region: r.region,
         peakMonth: r.peak_month,

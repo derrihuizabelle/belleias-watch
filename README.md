@@ -111,6 +111,7 @@ cd web && npm install && npm run dev                      # http://localhost:300
 1. **Position:** the median latitude of the region's sightings, then the median longitude of the sightings within 0.75° of that latitude. A plain median of longitudes along a curved coast can land inland; this keeps the point near where the sightings are.
 2. **Peak month:** the month with the most sightings in that region.
 3. **Weight:** the number of sightings, which sets each part's colour and width. A segment takes the smaller count of its two ends.
+4. **Drawing:** the line follows the shape of the coast. `models/explore/build_coast.py` takes the Natural Earth 1:50m coastline, moves it about 20 km out to sea and smooths it (`models/belleias/coast_path.json`). Each node is drawn at the point of that path nearest to its median position, and the line runs along the path between nodes, so it never cuts across land.
 
 The five points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,718, August), SE-BA (778, August) and AL-RN (38, September), each labelled on the map with its count. Read together, the season moves north along the coast. Oceanic islands such as Fernando de Noronha (~350 km offshore) are left out of the line.
 
@@ -120,7 +121,7 @@ The five points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,
 
 ## Data credits
 
-The occurrence data is published under CC BY 4.0 by Happywhale, ICMBio (SISBio), iNaturalist, PGS, TotalEnergies EP Brasil and others, through GBIF. Raw data is not stored in this repository.
+The coastline comes from [Natural Earth](https://www.naturalearthdata.com/) (public domain). The occurrence data is published under CC BY 4.0 by Happywhale, ICMBio (SISBio), iNaturalist, PGS, TotalEnergies EP Brasil and others, through GBIF. Raw data is not stored in this repository.
 
 ## License
 
