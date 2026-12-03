@@ -13,7 +13,7 @@ export default async function Home() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
   const format = getFormatters(locale);
-  const layers = getMapLayers(format);
+  const layers = getMapLayers(format, dict.calendar.records);
   // Only plain strings cross to the client map.
   const mapText: MapText = { ...dict.map, latestHint: dict.map.latestHint(format.whole(layers.sightings.length)) };
 

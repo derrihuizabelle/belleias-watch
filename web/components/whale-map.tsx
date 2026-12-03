@@ -163,6 +163,8 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
         "text-field": ["get", "label"],
         "text-font": LABEL_FONT,
         "text-size": 13,
+        "text-line-height": 1.25,
+        "text-justify": "right",
         "text-anchor": "right",
         "text-offset": [-1, 0],
         "text-allow-overlap": true,

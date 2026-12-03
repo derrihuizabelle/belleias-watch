@@ -39,5 +39,15 @@ def test_calendar_shares_are_per_region_and_keep_empty_regions():
     sc = regions["SC-RS"]
     assert sc["records"] == 4
     assert {m["month"]: m["share"] for m in sc["months"]}[7] == 0.75
-    assert regions["Nordeste"]["records"] == 0 and all(m["share"] == 0 for m in regions["Nordeste"]["months"])
-    assert list(regions) == ["Nordeste", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS"]  # north to south
+    assert regions["AL-RN"]["records"] == 0 and all(m["share"] == 0 for m in regions["AL-RN"]["months"])
+    assert list(regions) == ["AL-RN", "SE-BA", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS"]  # north to south
+
+
+def test_map_region_splits_the_nordeste_and_skips_oceanic_islands():
+    from belleias.web_export import map_region
+    recife = Record("Nordeste", dt.date(2020, 9, 1), "hw", "", -8.05, -34.85)
+    salvador = Record("Nordeste", dt.date(2020, 9, 1), "hw", "", -12.97, -38.5)
+    noronha = Record("Nordeste", dt.date(2020, 9, 1), "hw", "", -3.85, -32.42)
+    assert map_region(recife) == "AL-RN"
+    assert map_region(salvador) == "SE-BA"
+    assert map_region(noronha) is None

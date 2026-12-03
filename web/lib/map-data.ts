@@ -31,7 +31,7 @@ type CalendarRegion = {
   months: { month: number; records: number; share: number }[];
 };
 
-/** One regional centre on the seasonal line, labelled "region · peak month". */
+/** One regional centre on the seasonal line, labelled "region · peak month" over its record count. */
 export type CentreMarker = { label: string; lat: number; lon: number; records: number };
 /** A stretch of the seasonal line; `records` is the smaller count of its two ends. */
 export type CentreSegment = { from: [number, number]; to: [number, number]; records: number };
@@ -152,7 +152,8 @@ function buildMapLayers(): RawMapLayers {
 
 const rawMapLayers = buildMapLayers();
 
-export function getMapLayers(format: Formatters): MapLayers {
+/** `recordsLabel` words a count, e.g. "134 records"; it comes from the locale dictionary. */
+export function getMapLayers(format: Formatters, recordsLabel: (count: string) => string): MapLayers {
   const { newestDate, oldestDate, centres, ...rest } = rawMapLayers;
   return {
     ...rest,
@@ -162,7 +163,7 @@ export function getMapLayers(format: Formatters): MapLayers {
       ...centres,
       markers: centres.markers.map(({ region, peakMonth, ...m }) => ({
         ...m,
-        label: `${region} · ${format.month(peakMonth)}`,
+        label: `${region} · ${format.month(peakMonth)}\n${recordsLabel(format.whole(m.records))}`,
       })),
     },
   };

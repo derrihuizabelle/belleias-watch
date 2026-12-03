@@ -36,7 +36,8 @@ export const pt: Dictionary = {
         sul a norte, na ordem em que a temporada atinge o pico em cada uma. Trechos mais apagados e finos se apoiam em
         menos registros: o sul ({south}) tem só {southRecords}. Ela mostra o{" "}
         <strong>deslocamento observado dos avistamentos</strong>, calculado a partir de registros dispersos,{" "}
-        <strong>não de baleias rastreadas</strong>, e não é uma previsão de rota.
+        <strong>não de baleias rastreadas</strong>, e não é uma previsão de rota. Ilhas oceânicas, como Fernando
+        de Noronha, ficam fora da linha.
       </>
     ),
   },
@@ -49,7 +50,7 @@ export const pt: Dictionary = {
   },
   calendar: {
     title: "Calendário por região",
-    note: "Aqui cada região tem sua própria linha, e a temporada aparece como uma onda que sobe para o norte: RJ-SP tem pico em junho e julho, Abrolhos em agosto e o Nordeste em agosto e setembro.",
+    note: "Aqui cada região tem sua própria linha, e a temporada aparece como uma onda que sobe para o norte: SC-RS e RJ-SP têm pico em julho, Abrolhos e SE-BA em agosto, e AL-RN, a mais ao norte, em setembro.",
     region: "Região",
     records: (count) => `${count} registros`,
     cell: (region, month, share, records) => `${region}, ${month}: ${share} dos registros da região (${records})`,

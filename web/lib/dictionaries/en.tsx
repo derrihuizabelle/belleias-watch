@@ -36,7 +36,8 @@ export const en = {
         The dashed orange line joins where each region’s sightings sit since {since} (their median position), south to
         north, in the order the season peaks there. Fainter, thinner parts rest on fewer records: the south ({south})
         has only {southRecords}. It is the <strong>observed shift of sightings</strong>, built from scattered records,{" "}
-        <strong>not tracked whales</strong>, and not a predicted route.
+        <strong>not tracked whales</strong>, and not a predicted route. Oceanic islands such as Fernando de Noronha
+        are left out of the line.
       </>
     ),
   },
@@ -49,7 +50,7 @@ export const en = {
   },
   calendar: {
     title: "Calendar by Region",
-    note: "Each region gets its own row here, so the season reads as a wave moving north: RJ-SP peaks in June–July, Abrolhos in August and the Nordeste in August–September.",
+    note: "Each region gets its own row here, so the season reads as a wave moving north: SC-RS and RJ-SP peak in July, Abrolhos and SE-BA in August, and AL-RN, the northernmost, in September.",
     region: "Region",
     records: (count: string) => `${count} records`,
     cell: (region: string, month: string, share: string, records: string) =>

@@ -22,7 +22,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from belleias.occurrences import DATA_DIR, REGIONS, load
+from belleias.occurrences import DATA_DIR, load
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 LATEST = 300                     # sightings shown as points
@@ -30,7 +30,19 @@ FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
 SEASON_MONTHS = range(6, 12)     # June to November
 MIN_MONTH_RECORDS = 30           # below this a month's centre is noise
 CALENDAR_MONTHS = range(5, 12)   # May to November: arrival to departure
-BAND = 0.75                      # degrees of latitude around the median for the longitude
+BAND = 0.75
+# Coastal bands for the map, north to south. Like occurrences.REGIONS, but the
+# Nordeste is split at 10°S so the line reaches Pernambuco and Rio Grande do Norte.
+MAP_REGIONS = [
+    (-10.0, "AL-RN"),
+    (-15.0, "SE-BA"),
+    (-21.3, "BA-ES (Abrolhos)"),
+    (-25.3, "RJ-SP"),
+    (-34.0, "SC-RS"),
+]
+# East of this longitude are the oceanic islands (Fernando de Noronha, Atol das
+# Rocas), ~350 km off the coast; they are left out of the coastal line.
+COAST_EAST_LON = -34.0                      # degrees of latitude around the median for the longitude
 
 
 def latest(records, n=LATEST):
@@ -67,18 +79,30 @@ def seasonal(records):
     return out
 
 
+def map_region(r):
+    """The coastal band of a record, or None (no longitude, oceanic island, out of range)."""
+    if r.lon is None or r.lon > COAST_EAST_LON:
+        return None
+    previous = 90.0
+    for lower_lat, name in MAP_REGIONS:
+        if lower_lat <= r.lat < previous:
+            return name
+        previous = lower_lat
+    return None
+
+
 def calendar(records):
     """Per region, north to south: records per month and each month's share of
     that region's records, so a region with few sightings still shows its shape."""
     counts = defaultdict(int)
     points = defaultdict(list)
     for r in records:
-        if r.date.year >= FIRST_SEASON and r.date.month in CALENDAR_MONTHS:
-            counts[(r.region, r.date.month)] += 1
-            if r.lon is not None:
-                points[r.region].append(r)
+        region = map_region(r)
+        if region and r.date.year >= FIRST_SEASON and r.date.month in CALENDAR_MONTHS:
+            counts[(region, r.date.month)] += 1
+            points[region].append(r)
     out = []
-    for _, region in REGIONS:
+    for _, region in MAP_REGIONS:
         months = [{"month": m, "records": counts[(region, m)]} for m in CALENDAR_MONTHS]
         total = sum(m["records"] for m in months)
         for m in months:

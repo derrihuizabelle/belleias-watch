@@ -1807,52 +1807,96 @@
   "first_season": 2015,
   "regions": [
    {
-    "region": "Nordeste",
-    "records": 870,
+    "region": "AL-RN",
+    "records": 38,
     "months": [
      {
       "month": 5,
       "records": 1,
-      "share": 0.001
+      "share": 0.026
      },
      {
       "month": 6,
-      "records": 6,
-      "share": 0.007
+      "records": 0,
+      "share": 0.0
      },
      {
       "month": 7,
-      "records": 150,
-      "share": 0.172
+      "records": 3,
+      "share": 0.079
      },
      {
       "month": 8,
-      "records": 380,
-      "share": 0.437
+      "records": 7,
+      "share": 0.184
      },
      {
       "month": 9,
-      "records": 251,
-      "share": 0.289
+      "records": 14,
+      "share": 0.368
      },
      {
       "month": 10,
-      "records": 66,
-      "share": 0.076
+      "records": 11,
+      "share": 0.289
      },
      {
       "month": 11,
-      "records": 16,
-      "share": 0.018
+      "records": 2,
+      "share": 0.053
      }
     ],
-    "lat": -12.6294,
+    "lat": -5.9818,
+    "lon": -35.0646,
+    "peak_month": 9
+   },
+   {
+    "region": "SE-BA",
+    "records": 778,
+    "months": [
+     {
+      "month": 5,
+      "records": 0,
+      "share": 0.0
+     },
+     {
+      "month": 6,
+      "records": 5,
+      "share": 0.006
+     },
+     {
+      "month": 7,
+      "records": 144,
+      "share": 0.185
+     },
+     {
+      "month": 8,
+      "records": 359,
+      "share": 0.461
+     },
+     {
+      "month": 9,
+      "records": 219,
+      "share": 0.281
+     },
+     {
+      "month": 10,
+      "records": 51,
+      "share": 0.066
+     },
+     {
+      "month": 11,
+      "records": 0,
+      "share": 0.0
+     }
+    ],
+    "lat": -12.6483,
     "lon": -37.96,
     "peak_month": 8
    },
    {
     "region": "BA-ES (Abrolhos)",
-    "records": 2719,
+    "records": 2718,
     "months": [
      {
       "month": 5,
@@ -1881,7 +1925,7 @@
      },
      {
       "month": 10,
-      "records": 209,
+      "records": 208,
       "share": 0.077
      },
      {

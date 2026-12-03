@@ -36,7 +36,8 @@ export const es: Dictionary = {
         posición mediana), de sur a norte, en el orden en que la temporada alcanza su pico en cada una. Los tramos más
         tenues y finos se basan en menos registros: el sur ({south}) solo tiene {southRecords}. Es el{" "}
         <strong>desplazamiento observado de los avistamientos</strong>, construido a partir de registros dispersos,{" "}
-        <strong>no de ballenas rastreadas</strong>, y no es una ruta prevista.
+        <strong>no de ballenas rastreadas</strong>, y no es una ruta prevista. Las islas oceánicas, como Fernando
+        de Noronha, quedan fuera de la línea.
       </>
     ),
   },
@@ -49,7 +50,7 @@ export const es: Dictionary = {
   },
   calendar: {
     title: "Calendario por región",
-    note: "Aquí cada región tiene su propia fila, y la temporada se lee como una ola que avanza hacia el norte: RJ-SP alcanza su pico en junio y julio, Abrolhos en agosto y el Nordeste en agosto y septiembre.",
+    note: "Aquí cada región tiene su propia fila, y la temporada se lee como una ola que avanza hacia el norte: SC-RS y RJ-SP alcanzan su pico en julio, Abrolhos y SE-BA en agosto, y AL-RN, la más al norte, en septiembre.",
     region: "Región",
     records: (count) => `${count} registros`,
     cell: (region, month, share, records) => `${region}, ${month}: ${share} de los registros de la región (${records})`,

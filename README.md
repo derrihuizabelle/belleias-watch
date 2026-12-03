@@ -106,13 +106,13 @@ cd web && npm install && npm run dev                      # http://localhost:300
 - **Side panel:** the 2027 season forecast, the population estimate, a chart of each month's latitude spread and a regional calendar.
 - English, Portuguese and Spanish, picked from the browser's language; light and dark mode from the system. Map tiles from OpenFreeMap, so no API key.
 
-**How the seasonal line is built.** For each coastal region (by latitude, as in the models), the export takes every humpback sighting from 2015 on, between May and November:
+**How the seasonal line is built.** For each coastal region (by latitude, as in the models, with the Nordeste split at 10°S so the line reaches Pernambuco and Rio Grande do Norte), the export takes every humpback sighting from 2015 on, between May and November:
 
 1. **Position:** the median latitude of the region's sightings, then the median longitude of the sightings within 0.75° of that latitude. A plain median of longitudes along a curved coast can land inland; this keeps the point near where the sightings are.
 2. **Peak month:** the month with the most sightings in that region.
 3. **Weight:** the number of sightings, which sets each part's colour and width. A segment takes the smaller count of its two ends.
 
-The four points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,719, August) and Nordeste (870, August). Read together, the season moves north along the coast.
+The five points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,718, August), SE-BA (778, August) and AL-RN (38, September), each labelled on the map with its count. Read together, the season moves north along the coast. Oceanic islands such as Fernando de Noronha (~350 km offshore) are left out of the line.
 
 **What it is not.** The line joins regional summaries of scattered sightings. It is not a tracked whale and not a predicted route. Sightings also follow observers: whale-watching tours cluster near Arraial do Cabo, Ilhabela and Abrolhos, while in the south whales pass further offshore and are rarely recorded, so the southern point rests on few records and is drawn faint.
 
