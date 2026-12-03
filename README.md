@@ -4,13 +4,15 @@ Predicting humpback whale seasons on the Brazilian coast: when the season starts
 
 > Work in progress. This first stage explores the open data to see what can honestly be predicted.
 
-## Planned stack
+![The web map: latest sightings and the seasonal line from the south to the Nordeste](docs/web-map.jpg)
 
-| Part | Tech |
-|---|---|
-| Ingestion and API | Kotlin, Spring Boot, PostgreSQL |
-| Models | Python (seasonal phenology, mark-recapture) |
-| Web | Next.js (TypeScript) |
+## Stack
+
+| Part | Tech | Status |
+|---|---|---|
+| Models | Python (seasonal phenology, mark-recapture) | working |
+| Web | Next.js 16 (TypeScript), MapLibre | working, runs locally |
+| Ingestion and API | Kotlin, Spring Boot, PostgreSQL | planned |
 
 ## Data exploration so far
 
@@ -89,6 +91,32 @@ Published estimates for comparison: 16,410 (95% CI 10,563 – 25,495) from a 200
 - **Whales that skip seasons.** Whales that do not return to the sampled areas every year (for example, females between calves) look like missing recaptures. This biases N upwards. The two biases partly cancel, but they cannot be separated with this data.
 - **Imprecise growth rate.** With 90 resighted whales, the interval for growth includes zero, so the 2027 forecast leans mostly on the 2025 estimate.
 - **Matching errors.** A whale that photo-matching misses becomes two "different" whales, which inflates N.
+
+## Web map
+
+`web/` is a Next.js app that shows the data and the model outputs on a map of the coast. It reads one static file, `web/public/data/map.json`, written by `models/belleias/web_export.py`, so there is no backend.
+
+```bash
+cd models && ../.venv/bin/python -m belleias.web_export   # refresh web/public/data/map.json
+cd web && npm install && npm run dev                      # http://localhost:3000
+```
+
+- **Latest sightings:** the 300 most recent GBIF records, darker = more recent.
+- **Seasonal line (dashed):** where each region's sightings sit, joined south to north in the order the season peaks there (see below).
+- **Side panel:** the 2027 season forecast, the population estimate, a chart of each month's latitude spread and a regional calendar.
+- English, Portuguese and Spanish, picked from the browser's language; light and dark mode from the system. Map tiles from OpenFreeMap, so no API key.
+
+**How the seasonal line is built.** For each coastal region (by latitude, as in the models), the export takes every humpback sighting from 2015 on, between May and November:
+
+1. **Position:** the median latitude of the region's sightings, then the median longitude of the sightings within 0.75° of that latitude. A plain median of longitudes along a curved coast can land inland; this keeps the point near where the sightings are.
+2. **Peak month:** the month with the most sightings in that region.
+3. **Weight:** the number of sightings, which sets each part's colour and width. A segment takes the smaller count of its two ends.
+
+The four points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,719, August) and Nordeste (870, August). Read together, the season moves north along the coast.
+
+**What it is not.** The line joins regional summaries of scattered sightings. It is not a tracked whale and not a predicted route. Sightings also follow observers: whale-watching tours cluster near Arraial do Cabo, Ilhabela and Abrolhos, while in the south whales pass further offshore and are rarely recorded, so the southern point rests on few records and is drawn faint.
+
+**Regional calendar.** For each region, each month's share of that region's own sightings. Every row has its own scale, so the south still shows its shape: two peaks, July and October, which fit whales passing north and returning south.
 
 ## Data credits
 
