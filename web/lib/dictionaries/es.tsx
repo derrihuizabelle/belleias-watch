@@ -30,11 +30,13 @@ export const es: Dictionary = {
   },
   seasonal: {
     title: "Sobre el desplazamiento estacional",
-    note: (since): ReactNode => (
+    note: (since, south, southRecords): ReactNode => (
       <>
-        La línea naranja discontinua une el centro mensual de todos los avistamientos desde {since}, de junio a
-        noviembre. Es el <strong>desplazamiento observado de los avistamientos</strong>, construido a partir de
-        registros dispersos, <strong>no de ballenas rastreadas</strong>, y no es una ruta prevista.
+        La línea naranja discontinua une dónde se concentran los avistamientos de cada región desde {since} (su
+        posición mediana), de sur a norte, en el orden en que la temporada alcanza su pico en cada una. Los tramos más
+        tenues y finos se basan en menos registros: el sur ({south}) solo tiene {southRecords}. Es el{" "}
+        <strong>desplazamiento observado de los avistamientos</strong>, construido a partir de registros dispersos,{" "}
+        <strong>no de ballenas rastreadas</strong>, y no es una ruta prevista.
       </>
     ),
   },
@@ -43,7 +45,17 @@ export const es: Dictionary = {
     month: (month, centre, north, south, records) =>
       `${month}: centro en ${centre}, el 80 % central entre ${north} y ${south}, ${records} registros`,
     caption:
-      "Barras: el 80 % central de los avistamientos de cada mes (percentiles 10 a 90 de la latitud). Puntos: centro mensual, los mismos puntos de la línea discontinua del mapa. Números: registros por mes; las barras más tenues se basan en menos registros.",
+      "Barras: el 80 % central de los avistamientos de cada mes (percentiles 10 a 90 de la latitud). Puntos: centro mensual de todos los avistamientos. Números: registros por mes; las barras más tenues se basan en menos registros.",
+  },
+  calendar: {
+    title: "Calendario por región",
+    note: "Aquí cada región tiene su propia fila, y la temporada se lee como una ola que avanza hacia el norte: RJ-SP alcanza su pico en junio y julio, Abrolhos en agosto y el Nordeste en agosto y septiembre.",
+    region: "Región",
+    records: (count) => `${count} registros`,
+    cell: (region, month, share, records) => `${region}, ${month}: ${share} de los registros de la región (${records})`,
+    legend: "Proporción de los registros de cada región",
+    caption: (south, records) =>
+      `Cada fila usa la escala de su propia región: compara los meses dentro de una fila, no las filas entre sí. El sur (${south}) solo tiene ${records} registros, así que su fila es más irregular; sus dos picos, julio y octubre, encajan con ballenas que pasan hacia el norte y regresan al sur, aunque los avistamientos también reflejan dónde mira la gente, no solo dónde están las ballenas.`,
   },
   credits: {
     sightings: (gbif, license): ReactNode => (
@@ -73,6 +85,9 @@ export const es: Dictionary = {
     latestHint: (count) => `${count} registros más recientes`,
     legend: "El color indica la antigüedad, del más reciente al más antiguo",
     seasonal: "Desplazamiento estacional (observado)",
-    seasonalHint: "Centro mensual de los avistamientos, no una ruta",
+    seasonalHint: "Centros regionales en orden de pico, no una ruta",
+    seasonalLegend: "Color y grosor: registros de cada tramo",
+    fewerRecords: "Menos registros",
+    moreRecords: "Más registros",
   },
 };

@@ -33,10 +33,19 @@ Restart `npm run dev` (or rebuild) after regenerating the file.
 ## What is on the map
 
 - **Latest sightings**: the 300 most recent GBIF humpback records, darker = more recent.
-- **Seasonal shift (observed)**: the monthly centre of sightings, June to November,
-  drawn as a dashed line. A chart in the side panel shows each month's 10th–90th
-  percentile latitude range.
-  It is built from scattered sightings, not tracked whales, and is not a route prediction.
+- **Seasonal shift (observed)**: a dashed line through the median position of each region's
+  sightings since 2015, south to north (SC-RS → RJ-SP → Abrolhos → Nordeste), in the order the
+  season peaks there. Each node is labelled with its region and peak month. Colour and width show
+  how many records back each part (a segment uses the smaller of its two ends), so the south, with
+  few records, is drawn faint and thin. It is built from scattered sightings, not tracked whales,
+  and is not a route prediction.
+
+The side panel also has:
+
+- **Seasonal chart**: each month's 10th–90th percentile latitude range and monthly centre (`seasonal.months`).
+- **Calendar by region**: a heatmap table, regions north to south by month (May–Nov), each row on
+  its own region's scale (`calendar.regions[].months[].share`), so the south's July and October
+  peaks show despite its few records.
 
 ## Languages and dark mode
 

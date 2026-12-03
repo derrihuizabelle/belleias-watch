@@ -39,6 +39,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     old: "#9ecae1",
     stroke: "#fff",
     season: "#c2410c",
+    seasonPale: "#fdba74",
     markerFill: "#fff",
     halo: "#fff",
   },
@@ -48,6 +49,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     old: "#3d78b0",
     stroke: "#0c0c0c",
     season: "#fb923c",
+    seasonPale: "#9a3412",
     markerFill: "#1b1b1d",
     halo: "#0c0c0c",
   },
@@ -68,13 +70,20 @@ function overlaySources(layers: MapLayers): Record<string, SourceSpecification> 
     },
     "centre-path": {
       type: "geojson",
-      data: { type: "Feature", geometry: { type: "LineString", coordinates: layers.centres.path }, properties: {} },
+      data: {
+        type: "FeatureCollection",
+        features: layers.centres.segments.map((s) => ({
+          type: "Feature" as const,
+          geometry: { type: "LineString" as const, coordinates: [s.from, s.to] },
+          properties: { records: s.records },
+        })),
+      },
     },
     "centre-markers": {
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: layers.centres.markers.map((m) => point(m.lon, m.lat, { label: m.label })),
+        features: layers.centres.markers.map((m) => point(m.lon, m.lat, { label: m.label, records: m.records })),
       },
     },
   };
@@ -94,6 +103,18 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
     c.mid,
     layers.maxAgeDays,
     c.old,
+  ];
+  // Few records = pale and thin, many = strong and thick.
+  const { minRecords, maxRecords } = layers.centres;
+  const byRecords = <T extends string | number>(low: T, high: T): ExpressionSpecification => [
+    "interpolate",
+    ["linear"],
+    ["get", "records"],
+    minRecords,
+    low,
+    // Stops must rise strictly, even if every region had the same count.
+    Math.max(maxRecords, minRecords + 1),
+    high,
   ];
   return [
     {
@@ -115,7 +136,11 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
       type: "line",
       source: "centre-path",
       layout: { visibility: vis("seasonal"), "line-join": "round" },
-      paint: { "line-color": c.season, "line-width": 2.5, "line-dasharray": [2, 1.5] },
+      paint: {
+        "line-color": byRecords(c.seasonPale, c.season),
+        "line-width": byRecords(2, 4.5),
+        "line-dasharray": [2, 1.5],
+      },
     },
     {
       id: "centre-markers",
@@ -123,10 +148,10 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
       source: "centre-markers",
       layout: { visibility: vis("seasonal") },
       paint: {
-        "circle-radius": 7,
+        "circle-radius": byRecords(5, 8),
         "circle-color": c.markerFill,
-        "circle-stroke-color": c.season,
-        "circle-stroke-width": 3,
+        "circle-stroke-color": byRecords(c.seasonPale, c.season),
+        "circle-stroke-width": byRecords(2, 3.5),
       },
     },
     {
@@ -293,7 +318,7 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
         </label>
         {visible.latest ? (
           <div className={styles.legend}>
-            <span>{text.legend}</span>
+            <span className={styles.legendTitle}>{text.legend}</span>
             <span className={styles.ramp} aria-hidden="true" />
             <span className={styles.rampLabels}>
               <span>{layers.newestLabel}</span>
@@ -308,6 +333,16 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
             <span className={styles.hint}>{text.seasonalHint}</span>
           </span>
         </label>
+        {visible.seasonal ? (
+          <div className={styles.legend}>
+            <span className={styles.legendTitle}>{text.seasonalLegend}</span>
+            <span className={`${styles.ramp} ${styles.seasonRamp}`} aria-hidden="true" />
+            <span className={styles.rampLabels}>
+              <span>{text.fewerRecords}</span>
+              <span>{text.moreRecords}</span>
+            </span>
+          </div>
+        ) : null}
       </fieldset>
     </div>
   );

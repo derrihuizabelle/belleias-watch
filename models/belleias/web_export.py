@@ -3,6 +3,9 @@
 Two layers, both from the cleaned GBIF humpback records (occurrences.py):
 
   * latest: the most recent sightings with coordinates (date, lat, lon, region).
+  * calendar: for each coastal region, how its sightings spread over the
+    months May to November. Small regions (the south has ~2% of records)
+    vanish from a median, so this shows each region on its own scale.
   * seasonal: where sightings concentrate in each month of the season, from
     recent seasons. This is the *observed* seasonal shift along the coast, not
     a route prediction: the data are scattered sightings, not tracked whales.
@@ -19,13 +22,14 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from belleias.occurrences import DATA_DIR, load
+from belleias.occurrences import DATA_DIR, REGIONS, load
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 LATEST = 300                     # sightings shown as points
 FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
 SEASON_MONTHS = range(6, 12)     # June to November
 MIN_MONTH_RECORDS = 30           # below this a month's centre is noise
+CALENDAR_MONTHS = range(5, 12)   # May to November: arrival to departure
 BAND = 0.75                      # degrees of latitude around the median for the longitude
 
 
@@ -63,6 +67,34 @@ def seasonal(records):
     return out
 
 
+def calendar(records):
+    """Per region, north to south: records per month and each month's share of
+    that region's records, so a region with few sightings still shows its shape."""
+    counts = defaultdict(int)
+    points = defaultdict(list)
+    for r in records:
+        if r.date.year >= FIRST_SEASON and r.date.month in CALENDAR_MONTHS:
+            counts[(r.region, r.date.month)] += 1
+            if r.lon is not None:
+                points[r.region].append(r)
+    out = []
+    for _, region in REGIONS:
+        months = [{"month": m, "records": counts[(region, m)]} for m in CALENDAR_MONTHS]
+        total = sum(m["records"] for m in months)
+        for m in months:
+            m["share"] = round(m["records"] / total, 3) if total else 0.0
+        entry = {"region": region, "records": total, "months": months}
+        pts = points[region]
+        if pts:
+            # Where the region's sightings are, for the map's south-to-north line.
+            lat = statistics.median(r.lat for r in pts)
+            near = [r.lon for r in pts if abs(r.lat - lat) <= BAND] or [r.lon for r in pts]
+            entry |= {"lat": round(lat, 4), "lon": round(statistics.median(near), 4),
+                      "peak_month": max(months, key=lambda m: m["records"])["month"]}
+        out.append(entry)
+    return out
+
+
 def read_prediction(name):
     path = DATA_DIR / "predictions" / name
     return json.loads(path.read_text()) if path.exists() else None
@@ -74,6 +106,7 @@ def main():
         "generated": dt.date.today().isoformat(),
         "source": "GBIF occurrence records (CC BY 4.0): Happywhale, ICMBio (SISBio), iNaturalist and others",
         "latest": latest(records),
+        "calendar": {"first_season": FIRST_SEASON, "regions": calendar(records)},
         "seasonal": {"first_season": FIRST_SEASON, "months": seasonal(records)},
         "season_dates": read_prediction("season_dates.json"),
         "population": read_prediction("population.json"),

@@ -1,7 +1,7 @@
 import datetime as dt
 
 from belleias.occurrences import Record
-from belleias.web_export import latest, seasonal
+from belleias.web_export import calendar, latest, seasonal
 
 
 def rec(date, lat, lon):
@@ -29,3 +29,15 @@ def test_seasonal_skips_thin_months_and_old_seasons():
     thin = [rec(dt.date(2020, 9, 1), -18.0, -39.0)] * 5
     old = [rec(dt.date(2010, 8, 1), -18.0, -39.0)] * 50
     assert seasonal(thin + old) == []
+
+
+def test_calendar_shares_are_per_region_and_keep_empty_regions():
+    south = [Record("SC-RS", dt.date(2020, 7, 1), "hw", "", -28.0, -48.5)] * 3 + \
+            [Record("SC-RS", dt.date(2020, 10, 1), "hw", "", -28.0, -48.5)]
+    old = [Record("SC-RS", dt.date(2010, 7, 1), "hw", "", -28.0, -48.5)] * 50
+    regions = {r["region"]: r for r in calendar(south + old)}
+    sc = regions["SC-RS"]
+    assert sc["records"] == 4
+    assert {m["month"]: m["share"] for m in sc["months"]}[7] == 0.75
+    assert regions["Nordeste"]["records"] == 0 and all(m["share"] == 0 for m in regions["Nordeste"]["months"])
+    assert list(regions) == ["Nordeste", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS"]  # north to south

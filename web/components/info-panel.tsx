@@ -1,8 +1,9 @@
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import { forecast, getSeasonalSpread, meta, population } from "@/lib/map-data";
+import { forecast, getRegionCalendar, getSeasonalSpread, meta, population, southRegion } from "@/lib/map-data";
 import { LanguageSwitcher } from "./language-switcher";
+import { RegionCalendar } from "./region-calendar";
 import { SeasonalChart } from "./seasonal-chart";
 import { ThemeSwitcher } from "./theme-switcher";
 import styles from "./info-panel.module.css";
@@ -104,8 +105,19 @@ export function InfoPanel({ locale, dict, format }: Props) {
         <h2 id="seasonal-title" className={styles.cardTitle}>
           {dict.seasonal.title}
         </h2>
-        <p className={styles.note}>{dict.seasonal.note(meta.firstSeason)}</p>
+        <p className={styles.note}>
+          {dict.seasonal.note(meta.firstSeason, southRegion.name, format.whole(southRegion.records))}
+        </p>
         <SeasonalChart months={getSeasonalSpread(format)} text={dict.chart} format={format} />
+      </section>
+
+      <section className={styles.card} aria-labelledby="calendar-title">
+        <h2 id="calendar-title" className={styles.cardTitle}>
+          {dict.calendar.title}
+        </h2>
+        <p className={styles.note}>{dict.calendar.note}</p>
+        <RegionCalendar rows={getRegionCalendar(format)} text={dict.calendar} format={format} labelledBy="calendar-title" />
+        <p className={styles.note}>{dict.calendar.caption(southRegion.name, format.whole(southRegion.records))}</p>
       </section>
 
       <footer className={styles.footer}>
