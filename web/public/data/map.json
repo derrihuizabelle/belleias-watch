@@ -1,0 +1,2247 @@
+{
+ "generated": "2026-12-03",
+ "source": "GBIF occurrence records (CC BY 4.0): Happywhale, ICMBio (SISBio), iNaturalist and others",
+ "latest": [
+  {
+   "date": "2026-09-28",
+   "lat": -20.3271,
+   "lon": -39.9739,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-30",
+   "lat": -20.6916,
+   "lon": -39.4902,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-27",
+   "lat": -20.3251,
+   "lon": -40.2266,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-22",
+   "lat": -14.256,
+   "lon": -38.6815,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2026-08-18",
+   "lat": -22.9939,
+   "lon": -42.0235,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-08-17",
+   "lat": -16.4851,
+   "lon": -39.0676,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-12",
+   "lat": -20.017,
+   "lon": -39.9474,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-04",
+   "lat": -20.0493,
+   "lon": -40.0124,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-08-03",
+   "lat": -24.0259,
+   "lon": -45.2486,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-08-01",
+   "lat": -23.2909,
+   "lon": -43.1674,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-08-01",
+   "lat": -23.9251,
+   "lon": -45.1359,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-08-01",
+   "lat": -23.9257,
+   "lon": -45.2292,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-27",
+   "lat": -20.7936,
+   "lon": -39.7838,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-25",
+   "lat": -23.6721,
+   "lon": -45.1911,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-23",
+   "lat": -24.3672,
+   "lon": -47.0108,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-22",
+   "lat": -23.0983,
+   "lon": -43.2842,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-22",
+   "lat": -23.0941,
+   "lon": -43.2504,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-22",
+   "lat": -17.9246,
+   "lon": -39.0164,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-22",
+   "lat": -17.9207,
+   "lon": -39.0272,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-22",
+   "lat": -17.9016,
+   "lon": -39.0685,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-19",
+   "lat": -24.0071,
+   "lon": -45.3954,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-19",
+   "lat": -24.0215,
+   "lon": -45.3203,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-17",
+   "lat": -23.9658,
+   "lon": -45.3263,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-17",
+   "lat": -23.9935,
+   "lon": -45.5155,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-11",
+   "lat": -17.9578,
+   "lon": -38.7361,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-11",
+   "lat": -17.9515,
+   "lon": -38.7299,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-11",
+   "lat": -17.9596,
+   "lon": -38.7424,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9328,
+   "lon": -38.9768,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9638,
+   "lon": -38.7133,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9566,
+   "lon": -38.7886,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.8823,
+   "lon": -39.0669,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9559,
+   "lon": -38.7792,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.8836,
+   "lon": -39.0508,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9384,
+   "lon": -38.9599,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9631,
+   "lon": -38.7136,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -23.8255,
+   "lon": -45.539,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9399,
+   "lon": -38.9343,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9598,
+   "lon": -38.7526,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9644,
+   "lon": -38.7352,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9581,
+   "lon": -38.729,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9399,
+   "lon": -38.9343,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9401,
+   "lon": -38.9355,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-10",
+   "lat": -17.9497,
+   "lon": -38.7285,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-09",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -14.7227,
+   "lon": -38.9142,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -17.9412,
+   "lon": -38.9185,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -17.9641,
+   "lon": -38.6994,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -17.9294,
+   "lon": -38.9659,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -17.9669,
+   "lon": -38.7009,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-08",
+   "lat": -17.8435,
+   "lon": -39.1082,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -16.45,
+   "lon": -38.9,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -14.7547,
+   "lon": -38.9059,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9502,
+   "lon": -38.7367,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9495,
+   "lon": -38.7978,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9189,
+   "lon": -39.011,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9329,
+   "lon": -38.9648,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9451,
+   "lon": -38.7339,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9189,
+   "lon": -39.011,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9449,
+   "lon": -38.7338,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9646,
+   "lon": -38.7233,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9625,
+   "lon": -38.7258,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9652,
+   "lon": -38.725,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9672,
+   "lon": -38.7253,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9032,
+   "lon": -38.9581,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9341,
+   "lon": -38.966,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9318,
+   "lon": -38.7916,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9495,
+   "lon": -38.7501,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-07",
+   "lat": -17.9053,
+   "lon": -38.8127,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-06",
+   "lat": -24.0686,
+   "lon": -45.1483,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-06",
+   "lat": -24.0433,
+   "lon": -45.3518,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-05",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-05",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-05",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-05",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-04",
+   "lat": -17.79,
+   "lon": -38.98,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-07-04",
+   "lat": -14.8182,
+   "lon": -38.8899,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2026-07-04",
+   "lat": -22.9096,
+   "lon": -43.1398,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-03",
+   "lat": -23.0691,
+   "lon": -43.181,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-03",
+   "lat": -23.1538,
+   "lon": -43.1115,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-03",
+   "lat": -23.1538,
+   "lon": -43.1115,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-03",
+   "lat": -23.1538,
+   "lon": -43.1115,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.0934,
+   "lon": -43.2046,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.1025,
+   "lon": -43.1736,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.1032,
+   "lon": -43.1641,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.1032,
+   "lon": -43.1641,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.579,
+   "lon": -45.0958,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.1032,
+   "lon": -43.1641,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.0934,
+   "lon": -43.2046,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.1025,
+   "lon": -43.1736,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.5765,
+   "lon": -45.0945,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.107,
+   "lon": -43.1688,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.107,
+   "lon": -43.1688,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.5767,
+   "lon": -45.0933,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-02",
+   "lat": -23.0934,
+   "lon": -43.2046,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-07-01",
+   "lat": -23.9757,
+   "lon": -45.2605,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -23.01,
+   "lon": -43.15,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -23.9754,
+   "lon": -45.3042,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -23.9699,
+   "lon": -45.3394,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -22.9841,
+   "lon": -42.0393,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -23.9621,
+   "lon": -45.3954,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-30",
+   "lat": -23.9641,
+   "lon": -45.3518,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-28",
+   "lat": -23.0863,
+   "lon": -43.1965,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-28",
+   "lat": -23.7023,
+   "lon": -45.2757,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-28",
+   "lat": -23.9728,
+   "lon": -45.3285,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.079,
+   "lon": -43.1632,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.0925,
+   "lon": -43.2136,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.6556,
+   "lon": -45.1678,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.7541,
+   "lon": -45.2497,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.0813,
+   "lon": -43.273,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.0141,
+   "lon": -42.0165,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.7053,
+   "lon": -45.2333,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.0813,
+   "lon": -43.273,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -23.0122,
+   "lon": -42.0069,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-27",
+   "lat": -22.9087,
+   "lon": -43.1469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-26",
+   "lat": -23.6535,
+   "lon": -45.2156,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-26",
+   "lat": -23.6535,
+   "lon": -45.2156,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-26",
+   "lat": -23.6583,
+   "lon": -45.2074,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-24",
+   "lat": -22.9979,
+   "lon": -42.0186,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-22",
+   "lat": -23.1289,
+   "lon": -43.2149,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-22",
+   "lat": -23.1289,
+   "lon": -43.2149,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-22",
+   "lat": -23.659,
+   "lon": -45.2041,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-22",
+   "lat": -23.122,
+   "lon": -43.1852,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-21",
+   "lat": -23.7221,
+   "lon": -45.2045,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -17.95,
+   "lon": -38.75,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.9959,
+   "lon": -42.0166,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -23.0036,
+   "lon": -42.0131,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -23.6506,
+   "lon": -45.1846,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -17.95,
+   "lon": -38.75,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -23.01,
+   "lon": -43.15,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -23.6653,
+   "lon": -45.1782,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-20",
+   "lat": -23.0014,
+   "lon": -42.0224,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-17",
+   "lat": -23.8142,
+   "lon": -45.3893,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-17",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -20.4202,
+   "lon": -40.0901,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.851,
+   "lon": -45.2613,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.8613,
+   "lon": -45.2566,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.7249,
+   "lon": -45.2856,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.8518,
+   "lon": -45.2392,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-14",
+   "lat": -23.8582,
+   "lon": -45.2552,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -22.9995,
+   "lon": -42.0152,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.7284,
+   "lon": -45.2449,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.7557,
+   "lon": -45.2507,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.4605,
+   "lon": -45.017,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0126,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -22.9924,
+   "lon": -42.0234,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.4607,
+   "lon": -45.017,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0719,
+   "lon": -43.1764,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.9509,
+   "lon": -45.3284,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -23.0135,
+   "lon": -42.0091,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-13",
+   "lat": -22.9786,
+   "lon": -42.0344,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.0661,
+   "lon": -43.1828,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.4785,
+   "lon": -45.0457,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -22.9825,
+   "lon": -42.0335,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.0981,
+   "lon": -43.1955,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.0981,
+   "lon": -43.1955,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.1145,
+   "lon": -43.148,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.7464,
+   "lon": -45.2233,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.0981,
+   "lon": -43.1955,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.0661,
+   "lon": -43.1828,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-12",
+   "lat": -23.7266,
+   "lon": -45.2558,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-11",
+   "lat": -22.9846,
+   "lon": -42.0349,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-11",
+   "lat": -23.1315,
+   "lon": -43.1908,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-11",
+   "lat": -23.1294,
+   "lon": -43.2104,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-11",
+   "lat": -23.1294,
+   "lon": -43.2104,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-11",
+   "lat": -23.1292,
+   "lon": -43.1974,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-10",
+   "lat": -22.9774,
+   "lon": -42.0363,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-10",
+   "lat": -23.4485,
+   "lon": -45.0072,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-10",
+   "lat": -23.0652,
+   "lon": -43.3167,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-10",
+   "lat": -23.0652,
+   "lon": -43.3167,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-10",
+   "lat": -23.0652,
+   "lon": -43.3167,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -22.9668,
+   "lon": -42.0278,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -23.9695,
+   "lon": -45.413,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -23.9727,
+   "lon": -45.4686,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -22.9967,
+   "lon": -42.0237,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -23.0472,
+   "lon": -43.1875,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -22.9721,
+   "lon": -42.0115,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-09",
+   "lat": -22.9712,
+   "lon": -42.0083,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.0175,
+   "lon": -42.0252,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.0778,
+   "lon": -43.2328,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.8417,
+   "lon": -45.4583,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.0776,
+   "lon": -43.2328,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.9603,
+   "lon": -45.2253,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.0672,
+   "lon": -43.2112,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.4848,
+   "lon": -45.0282,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -23.0672,
+   "lon": -43.2112,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-08",
+   "lat": -22.986,
+   "lon": -42.026,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -23.9567,
+   "lon": -45.2906,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -23.961,
+   "lon": -45.2746,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -22.9731,
+   "lon": -42.0377,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -23.0179,
+   "lon": -42.0099,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-07",
+   "lat": -23.9557,
+   "lon": -45.3493,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.7303,
+   "lon": -45.3711,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.859,
+   "lon": -45.464,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.946,
+   "lon": -45.2903,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -24.0029,
+   "lon": -45.4682,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.9794,
+   "lon": -45.5581,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.9429,
+   "lon": -45.3798,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.9525,
+   "lon": -45.293,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-06",
+   "lat": -23.9569,
+   "lon": -45.323,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-05",
+   "lat": -23.8873,
+   "lon": -45.471,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-04",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-03",
+   "lat": -22.9755,
+   "lon": -42.0392,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-03",
+   "lat": -22.9767,
+   "lon": -42.0416,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-01",
+   "lat": -23.9395,
+   "lon": -45.3389,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-01",
+   "lat": -23.0654,
+   "lon": -43.2079,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-01",
+   "lat": -23.0672,
+   "lon": -43.205,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-06-01",
+   "lat": -23.0654,
+   "lon": -43.2079,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-31",
+   "lat": -23.8364,
+   "lon": -45.439,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-31",
+   "lat": -23.9284,
+   "lon": -45.4502,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-31",
+   "lat": -23.9036,
+   "lon": -45.476,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-30",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-30",
+   "lat": -23.92,
+   "lon": -45.47,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-30",
+   "lat": -22.9856,
+   "lon": -42.0321,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-30",
+   "lat": -23.9224,
+   "lon": -45.4901,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-30",
+   "lat": -23.922,
+   "lon": -45.4899,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-29",
+   "lat": -23.9093,
+   "lon": -45.4631,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-29",
+   "lat": -20.68,
+   "lon": -40.48,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-05-29",
+   "lat": -20.68,
+   "lon": -40.48,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-05-25",
+   "lat": -23.0146,
+   "lon": -43.2041,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-16",
+   "lat": -23.8067,
+   "lon": -45.3769,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-15",
+   "lat": -21.193,
+   "lon": -40.124,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2026-05-10",
+   "lat": -23.8558,
+   "lon": -45.263,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-07",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-07",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-07",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-07",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-06",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-06",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9791,
+   "lon": -42.0469,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-05-05",
+   "lat": -22.9805,
+   "lon": -42.0341,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-04-18",
+   "lat": -23.8522,
+   "lon": -45.6491,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-01-15",
+   "lat": -23.5758,
+   "lon": -45.0725,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-01-03",
+   "lat": -23.5639,
+   "lon": -45.0734,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2026-01-03",
+   "lat": -23.562,
+   "lon": -45.0743,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-30",
+   "lat": -23.5384,
+   "lon": -45.1375,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-28",
+   "lat": -23.5473,
+   "lon": -45.1498,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-26",
+   "lat": -23.5621,
+   "lon": -45.1492,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-26",
+   "lat": -23.5503,
+   "lon": -45.1544,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-23",
+   "lat": -23.5286,
+   "lon": -45.1228,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-23",
+   "lat": -23.597,
+   "lon": -45.2267,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-16",
+   "lat": -23.5257,
+   "lon": -45.1032,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-15",
+   "lat": -23.524,
+   "lon": -45.0853,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-12-14",
+   "lat": -23.4781,
+   "lon": -45.068,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-11-28",
+   "lat": -23.5467,
+   "lon": -45.0973,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-11-23",
+   "lat": -23.7197,
+   "lon": -45.2941,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-10-30",
+   "lat": -16.45,
+   "lon": -38.98,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-20",
+   "lat": -10.6353,
+   "lon": -35.1005,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-19",
+   "lat": -5.0372,
+   "lon": -35.1736,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-18",
+   "lat": -16.45,
+   "lon": -38.99,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-18",
+   "lat": -16.45,
+   "lon": -38.99,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-18",
+   "lat": -16.45,
+   "lon": -38.98,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-18",
+   "lat": -16.45,
+   "lon": -38.99,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-18",
+   "lat": -16.45,
+   "lon": -38.99,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-16",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-16",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-16",
+   "lat": -16.45,
+   "lon": -39.0,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-16",
+   "lat": -16.4711,
+   "lon": -38.7913,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-14",
+   "lat": -16.479,
+   "lon": -38.8917,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-13",
+   "lat": -24.0251,
+   "lon": -46.416,
+   "region": "RJ-SP"
+  },
+  {
+   "date": "2025-10-12",
+   "lat": -16.45,
+   "lon": -38.92,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-12",
+   "lat": -16.45,
+   "lon": -38.92,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-12",
+   "lat": -16.45,
+   "lon": -38.92,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-12",
+   "lat": -16.45,
+   "lon": -38.92,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-12",
+   "lat": -16.5532,
+   "lon": -38.8886,
+   "region": "BA-ES (Abrolhos)"
+  },
+  {
+   "date": "2025-10-11",
+   "lat": -5.9712,
+   "lon": -34.994,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-11",
+   "lat": -5.9713,
+   "lon": -34.9939,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-11",
+   "lat": -5.9713,
+   "lon": -34.9939,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-11",
+   "lat": -5.9892,
+   "lon": -35.0113,
+   "region": "Nordeste"
+  },
+  {
+   "date": "2025-10-11",
+   "lat": -5.9795,
+   "lon": -35.1197,
+   "region": "Nordeste"
+  }
+ ],
+ "seasonal": {
+  "first_season": 2015,
+  "months": [
+   {
+    "month": 6,
+    "lat": -23.0777,
+    "lon": -42.0375,
+    "records": 654,
+    "lat_p10": -23.9484,
+    "lat_p90": -20.2604
+   },
+   {
+    "month": 7,
+    "lat": -20.35,
+    "lon": -40.0809,
+    "records": 1581,
+    "lat_p10": -23.9021,
+    "lat_p90": -16.3996
+   },
+   {
+    "month": 8,
+    "lat": -17.9116,
+    "lon": -38.9004,
+    "records": 1572,
+    "lat_p10": -23.4926,
+    "lat_p90": -12.636
+   },
+   {
+    "month": 9,
+    "lat": -17.9073,
+    "lon": -38.9415,
+    "records": 959,
+    "lat_p10": -20.426,
+    "lat_p90": -12.57
+   },
+   {
+    "month": 10,
+    "lat": -17.9506,
+    "lon": -38.8677,
+    "records": 312,
+    "lat_p10": -24.0251,
+    "lat_p90": -12.5969
+   },
+   {
+    "month": 11,
+    "lat": -17.94,
+    "lon": -39.0358,
+    "records": 37,
+    "lat_p10": -23.3036,
+    "lat_p90": -3.8361
+   }
+  ]
+ },
+ "season_dates": {
+  "region": "BA-ES (Abrolhos)",
+  "season": 2027,
+  "generated": "2026-10-24",
+  "interval_level": 0.8,
+  "features": {
+   "year": 2027.0,
+   "oni_lag": 2.16,
+   "sst_jun": null,
+   "n_days": 75.0,
+   "hw_share": 0.99
+  },
+  "forecast": {
+   "start": {
+    "model": "climatology",
+    "predictors_known": "always",
+    "date": "2027-07-13",
+    "interval": [
+     "2027-06-29",
+     "2027-07-28"
+    ],
+    "cv_mae_days": 7.7,
+    "cv_mae_by_model": {
+     "climatology": 7.7,
+     "trend": 7.7,
+     "enso_lag": 7.1,
+     "sst_june": 7.4,
+     "trend_effort": 8.1,
+     "source_mix": 8.1,
+     "trend_source": 8.6
+    },
+    "rejected": {
+     "trend": "gain over climatology below 10%",
+     "enso_lag": "oni_lag=2.16 outside training range",
+     "sst_june": "sst_jun not known yet",
+     "trend_effort": "gain over climatology below 10%",
+     "source_mix": "gain over climatology below 10%",
+     "trend_source": "gain over climatology below 10%"
+    }
+   },
+   "peak": {
+    "model": "trend",
+    "predictors_known": "always",
+    "date": "2027-08-14",
+    "interval": [
+     "2027-08-01",
+     "2027-08-26"
+    ],
+    "cv_mae_days": 7.1,
+    "cv_mae_by_model": {
+     "climatology": 8.7,
+     "trend": 7.1,
+     "enso_lag": 9.7,
+     "sst_june": 8.2,
+     "trend_effort": 7.4,
+     "source_mix": 7.2,
+     "trend_source": 7.6
+    },
+    "rejected": {
+     "enso_lag": "oni_lag=2.16 outside training range",
+     "sst_june": "sst_jun not known yet"
+    }
+   },
+   "end": {
+    "model": "source_mix",
+    "predictors_known": "always (recent source mix)",
+    "date": "2027-10-04",
+    "interval": [
+     "2027-09-20",
+     "2027-10-19"
+    ],
+    "cv_mae_days": 8.6,
+    "cv_mae_by_model": {
+     "climatology": 12.3,
+     "trend": 8.7,
+     "enso_lag": 13.1,
+     "sst_june": 10.6,
+     "trend_effort": 9.1,
+     "source_mix": 8.6,
+     "trend_source": 9.4
+    },
+    "rejected": {
+     "enso_lag": "oni_lag=2.16 outside training range",
+     "sst_june": "sst_jun not known yet"
+    }
+   }
+  },
+  "history": [
+   {
+    "year": 2009,
+    "n_days": 40,
+    "hw_share": 0.08,
+    "start": 191.9,
+    "peak": 247.5,
+    "end": 299.5,
+    "oni_lag": -0.2,
+    "sst_jun": 25.58
+   },
+   {
+    "year": 2010,
+    "n_days": 44,
+    "hw_share": 0.0,
+    "start": 205.5,
+    "peak": 240.0,
+    "end": 297.5,
+    "oni_lag": 0.56,
+    "sst_jun": 25.9
+   },
+   {
+    "year": 2011,
+    "n_days": 33,
+    "hw_share": 0.03,
+    "start": 200.4,
+    "peak": 244.0,
+    "end": 312.8,
+    "oni_lag": -1.24,
+    "sst_jun": 25.16
+   },
+   {
+    "year": 2012,
+    "n_days": 35,
+    "hw_share": 0.0,
+    "start": 225.2,
+    "peak": 260.0,
+    "end": 293.6,
+    "oni_lag": -0.5,
+    "sst_jun": 25.87
+   },
+   {
+    "year": 2013,
+    "n_days": 35,
+    "hw_share": 0.03,
+    "start": 197.4,
+    "peak": 236.0,
+    "end": 311.6,
+    "oni_lag": 0.39,
+    "sst_jun": 26.03
+   },
+   {
+    "year": 2014,
+    "n_days": 60,
+    "hw_share": 0.42,
+    "start": 200.9,
+    "peak": 256.5,
+    "end": 305.1,
+    "oni_lag": -0.34,
+    "sst_jun": 25.96
+   },
+   {
+    "year": 2015,
+    "n_days": 76,
+    "hw_share": 0.29,
+    "start": 194.5,
+    "peak": 240.5,
+    "end": 295.5,
+    "oni_lag": 0.07,
+    "sst_jun": 26.22
+   },
+   {
+    "year": 2016,
+    "n_days": 42,
+    "hw_share": 0.17,
+    "start": 187.9,
+    "peak": 248.5,
+    "end": 286.9,
+    "oni_lag": 1.73,
+    "sst_jun": 26.04
+   },
+   {
+    "year": 2017,
+    "n_days": 55,
+    "hw_share": 0.27,
+    "start": 183.6,
+    "peak": 228.0,
+    "end": 271.6,
+    "oni_lag": -0.34,
+    "sst_jun": 25.99
+   },
+   {
+    "year": 2018,
+    "n_days": 22,
+    "hw_share": 0.5,
+    "start": 185.3,
+    "peak": 237.5,
+    "end": 288.0,
+    "oni_lag": -0.07,
+    "sst_jun": 25.51
+   },
+   {
+    "year": 2019,
+    "n_days": 69,
+    "hw_share": 0.88,
+    "start": 179.4,
+    "peak": 230.0,
+    "end": 275.2,
+    "oni_lag": 0.3,
+    "sst_jun": 26.8
+   },
+   {
+    "year": 2020,
+    "n_days": 43,
+    "hw_share": 0.86,
+    "start": 186.8,
+    "peak": 246.0,
+    "end": 293.8,
+    "oni_lag": 0.2,
+    "sst_jun": 25.99
+   },
+   {
+    "year": 2021,
+    "n_days": 54,
+    "hw_share": 0.98,
+    "start": 197.3,
+    "peak": 235.5,
+    "end": 265.8,
+    "oni_lag": -0.43,
+    "sst_jun": 25.78
+   },
+   {
+    "year": 2022,
+    "n_days": 77,
+    "hw_share": 0.97,
+    "start": 195.6,
+    "peak": 234.0,
+    "end": 280.2,
+    "oni_lag": -0.46,
+    "sst_jun": 25.87
+   },
+   {
+    "year": 2023,
+    "n_days": 76,
+    "hw_share": 0.99,
+    "start": 191.5,
+    "peak": 228.0,
+    "end": 280.5,
+    "oni_lag": -0.78,
+    "sst_jun": 25.78
+   },
+   {
+    "year": 2024,
+    "n_days": 76,
+    "hw_share": 0.99,
+    "start": 187.5,
+    "peak": 221.5,
+    "end": 272.5,
+    "oni_lag": 1.25,
+    "sst_jun": 26.95
+   },
+   {
+    "year": 2025,
+    "n_days": 73,
+    "hw_share": 0.99,
+    "start": 195.2,
+    "peak": 232.0,
+    "end": 281.6,
+    "oni_lag": -0.04,
+    "sst_jun": 26.18
+   }
+  ]
+ },
+ "population": {
+  "stock": "Brazilian coast (photo-ID, all regions)",
+  "generated": "2026-10-24",
+  "seasons": [
+   2013,
+   2026
+  ],
+  "ref_season": 2025,
+  "target_season": 2027,
+  "interval_level": 0.8,
+  "whales_photographed": 3024,
+  "whales_resighted": 90,
+  "photographed_per_season": {
+   "2013": 100,
+   "2014": 70,
+   "2015": 94,
+   "2016": 91,
+   "2017": 119,
+   "2018": 68,
+   "2019": 585,
+   "2020": 188,
+   "2021": 223,
+   "2022": 363,
+   "2023": 423,
+   "2024": 372,
+   "2025": 361,
+   "2026": 63
+  },
+  "phi_assumed": 0.96,
+  "estimate": {
+   "population_ref": {
+    "point": 38670,
+    "median": 39000,
+    "interval": [
+     31551,
+     48889
+    ]
+   },
+   "growth_per_year": {
+    "point": 0.034,
+    "interval": [
+     -0.021,
+     0.09
+    ]
+   },
+   "population_target": {
+    "median": 42081,
+    "interval": [
+     31205,
+     57796
+    ]
+   }
+  },
+  "sensitivity": {
+   "0.93": {
+    "population_ref": {
+     "point": 33820,
+     "median": 33769,
+     "interval": [
+      28088,
+      42032
+     ]
+    },
+    "growth_per_year": {
+     "point": 0.027,
+     "interval": [
+      -0.031,
+      0.079
+     ]
+    },
+    "population_target": {
+     "median": 35495,
+     "interval": [
+      26728,
+      48554
+     ]
+    }
+   },
+   "0.96": {
+    "population_ref": {
+     "point": 38670,
+     "median": 39000,
+     "interval": [
+      31551,
+      48889
+     ]
+    },
+    "growth_per_year": {
+     "point": 0.034,
+     "interval": [
+      -0.021,
+      0.09
+     ]
+    },
+    "population_target": {
+     "median": 42081,
+     "interval": [
+      31205,
+      57796
+     ]
+    }
+   },
+   "0.98": {
+    "population_ref": {
+     "point": 42368,
+     "median": 42594,
+     "interval": [
+      34472,
+      52390
+     ]
+    },
+    "growth_per_year": {
+     "point": 0.039,
+     "interval": [
+      -0.022,
+      0.09
+     ]
+    },
+    "population_target": {
+     "median": 46016,
+     "interval": [
+      33226,
+      61369
+     ]
+    }
+   }
+  }
+ }
+}

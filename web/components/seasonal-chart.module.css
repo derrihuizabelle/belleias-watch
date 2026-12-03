@@ -1,0 +1,51 @@
+.figure {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.landmark line {
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+
+.landmark text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.spread {
+  stroke: #c2410c;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.centre {
+  fill: #fff;
+  stroke: #c2410c;
+  stroke-width: 2.5;
+}
+
+.month {
+  fill: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.records {
+  fill: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
