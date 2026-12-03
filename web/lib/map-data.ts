@@ -1,5 +1,6 @@
 import "server-only";
 import raw from "@/public/data/map.json";
+import type { Formatters } from "./format";
 
 // map.json is produced by models/belleias/web_export.py and read at build time.
 // Everything here runs on the server; only the small derived shapes below
@@ -21,6 +22,7 @@ export type MonthCentre = {
 
 /** One labelled marker; months whose centres coincide share a marker. */
 export type CentreMarker = { label: string; lat: number; lon: number; records: number };
+type CentreGroup = Omit<CentreMarker, "label"> & { first: number; last: number };
 
 /** Where the middle 80% of one month's sightings fall, north to south (shown as a chart, not on the map). */
 export type MonthSpread = { label: string; centre: number; south: number; north: number; records: number };
@@ -33,6 +35,13 @@ export type MapLayers = {
   maxAgeDays: number;
   centres: { path: [number, number][]; markers: CentreMarker[] };
   bounds: [[number, number], [number, number]];
+};
+
+/** Language-neutral layers, computed once; labels are added per locale by `getMapLayers`. */
+type RawMapLayers = Omit<MapLayers, "newestLabel" | "oldestLabel" | "centres"> & {
+  newestDate: string;
+  oldestDate: string;
+  centres: { path: [number, number][]; groups: CentreGroup[] };
 };
 
 type ForecastPoint = { date: string; interval: Interval<string>; model: string; cv_mae_days: number };
@@ -64,24 +73,13 @@ const data = raw as unknown as {
   };
 };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_MS = 86_400_000;
 // Centres closer than this (degrees) share one marker so labels do not stack.
 const SAME_PLACE_DEG = 0.5;
 
-export function formatDate(isoDate: string, style: "medium" | "short" = "medium") {
-  const options: Intl.DateTimeFormatOptions =
-    style === "short" ? { month: "short", day: "numeric", timeZone: "UTC" } : { dateStyle: "medium", timeZone: "UTC" };
-  return new Intl.DateTimeFormat("en-US", options).format(new Date(`${isoDate}T00:00:00Z`));
-}
-
 const toTime = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`);
 
-function monthRange(first: number, last: number) {
-  return first === last ? MONTHS[first - 1] : `${MONTHS[first - 1]}–${MONTHS[last - 1]}`;
-}
-
-function groupCentres(months: MonthCentre[]): CentreMarker[] {
+function groupCentres(months: MonthCentre[]): CentreGroup[] {
   const groups: MonthCentre[][] = [];
   for (const m of months) {
     const current = groups.at(-1);
@@ -97,11 +95,11 @@ function groupCentres(months: MonthCentre[]): CentreMarker[] {
     // Record-weighted centre of the grouped months.
     const lat = g.reduce((sum, m) => sum + m.lat * m.records, 0) / records;
     const lon = g.reduce((sum, m) => sum + m.lon * m.records, 0) / records;
-    return { label: monthRange(g[0].month, g[g.length - 1].month), lat, lon, records };
+    return { first: g[0].month, last: g[g.length - 1].month, lat, lon, records };
   });
 }
 
-function buildMapLayers(): MapLayers {
+function buildMapLayers(): RawMapLayers {
   const newestTime = Math.max(...data.latest.map((s) => toTime(s.date)));
   let maxAgeDays = 0;
   let oldestDate = data.latest[0].date;
@@ -131,10 +129,10 @@ function buildMapLayers(): MapLayers {
 
   return {
     sightings,
-    newestLabel: formatDate(new Date(newestTime).toISOString().slice(0, 10)),
-    oldestLabel: formatDate(oldestDate),
+    newestDate: new Date(newestTime).toISOString().slice(0, 10),
+    oldestDate,
     maxAgeDays,
-    centres: { path: months.map((m) => [m.lon, m.lat]), markers: groupCentres(months) },
+    centres: { path: months.map((m) => [m.lon, m.lat]), groups: groupCentres(months) },
     bounds: [
       [west, south],
       [east, north],
@@ -142,7 +140,20 @@ function buildMapLayers(): MapLayers {
   };
 }
 
-export const mapLayers = buildMapLayers();
+const rawMapLayers = buildMapLayers();
+
+export function getMapLayers(format: Formatters): MapLayers {
+  const { newestDate, oldestDate, centres, ...rest } = rawMapLayers;
+  return {
+    ...rest,
+    newestLabel: format.date(newestDate),
+    oldestLabel: format.date(oldestDate),
+    centres: {
+      path: centres.path,
+      markers: centres.groups.map(({ first, last, ...m }) => ({ ...m, label: format.monthRange(first, last) })),
+    },
+  };
+}
 
 export const forecast = {
   region: data.season_dates.region,
@@ -152,7 +163,6 @@ export const forecast = {
 };
 
 export const population = {
-  stock: data.population.stock,
   refSeason: data.population.ref_season,
   targetSeason: data.population.target_season,
   level: data.population.interval_level,
@@ -163,16 +173,18 @@ export const population = {
   target: data.population.estimate.population_target,
 };
 
-export const seasonalSpread: MonthSpread[] = data.seasonal.months.map((m) => ({
-  label: MONTHS[m.month - 1],
-  centre: m.lat,
-  south: m.lat_p10,
-  north: m.lat_p90,
-  records: m.records,
-}));
+export const getSeasonalSpread = (format: Formatters): MonthSpread[] =>
+  data.seasonal.months.map((m) => ({
+    label: format.month(m.month),
+    centre: m.lat,
+    south: m.lat_p10,
+    north: m.lat_p90,
+    records: m.records,
+  }));
 
 export const meta = {
   generated: data.generated,
-  source: data.source,
+  /** "GBIF … (CC BY 4.0): Happywhale, …, iNaturalist and others" → the contributor list only. */
+  contributors: data.source.split(": ").at(-1) ?? data.source,
   firstSeason: data.seasonal.first_season,
 };

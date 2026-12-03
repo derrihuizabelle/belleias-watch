@@ -1,12 +1,25 @@
 :root {
+  /* Follows the system until the visitor picks a theme (data-theme, set by the inline script). */
+  color-scheme: light dark;
+  --background: light-dark(#f6f7f9, #0f1115);
+  --surface: light-dark(#fff, #171a21);
+  --foreground: light-dark(#14181f, #e7eaf0);
+  --muted: light-dark(#545d6b, #a0a9b8);
+  --line: light-dark(#d9dee5, #2e3440);
+  --accent: light-dark(#1d5f99, #7cb9f2);
+  --sea: light-dark(#aad3df, #1b1b1d);
+  --season: light-dark(#c2410c, #fb923c);
+  --ramp-new: light-dark(#08306b, #e3f1ff);
+  --ramp-mid: light-dark(#2b7bba, #5aa5e6);
+  --ramp-old: light-dark(#9ecae1, #3d78b0);
+}
+
+:root[data-theme="light"] {
   color-scheme: light;
-  --background: #f6f7f9;
-  --surface: #fff;
-  --foreground: #14181f;
-  --muted: #545d6b;
-  --line: #d9dee5;
-  --accent: #1d5f99;
-  --sea: #aad3df;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
