@@ -113,7 +113,7 @@ cd web && npm install && npm run dev                      # http://localhost:300
 3. **Weight:** the number of sightings, which sets each part's colour and width. A segment takes the smaller count of its two ends.
 4. **Drawing:** the line follows the shape of the coast. `models/explore/build_coast.py` takes the Natural Earth 1:50m coastline, moves it about 20 km out to sea and smooths it (`models/belleias/coast_path.json`). Each node is drawn at the point of that path nearest to its median position, and the line runs along the path between nodes, so it never cuts across land.
 
-The five points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,718, August), SE-BA (778, August) and AL-RN (38, September), each labelled on the map with its count. Read together, the season moves north along the coast. Oceanic islands such as Fernando de Noronha (~350 km offshore) are left out of the line.
+The five points, south to north, are SC-RS (134 sightings, peak July), RJ-SP (1,459, July), BA-ES (Abrolhos) (2,718, August), SE-BA (778, August) and AL-RN (38, September), each showing its count when hovered on the map. Read together, the season moves north along the coast. Oceanic islands such as Fernando de Noronha (~350 km offshore) are left out of the line.
 
 **What it is not.** The line joins regional summaries of scattered sightings. It is not a tracked whale and not a predicted route. Sightings also follow observers: whale-watching tours cluster near Arraial do Cabo, Ilhabela and Abrolhos, while in the south whales pass further offshore and are rarely recorded, so the southern point rests on few records and is drawn faint.
 

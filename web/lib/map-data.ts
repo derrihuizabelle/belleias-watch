@@ -34,8 +34,8 @@ type CalendarRegion = {
   months: { month: number; records: number; share: number }[];
 };
 
-/** One regional centre on the seasonal line, labelled "region · peak month" over its record count. */
-export type CentreMarker = { label: string; lat: number; lon: number; records: number };
+/** One regional centre on the seasonal line, labelled "region · peak month"; `recordsText` shows on hover. */
+export type CentreMarker = { label: string; recordsText: string; lat: number; lon: number; records: number };
 /** A stretch of the seasonal line along the coast; `records` is the smaller count of its two ends. */
 export type CentreSegment = { coords: [number, number][]; records: number };
 
@@ -57,7 +57,7 @@ export type MapLayers = {
 type RawMapLayers = Omit<MapLayers, "newestLabel" | "oldestLabel" | "centres"> & {
   newestDate: string;
   oldestDate: string;
-  centres: Omit<MapLayers["centres"], "markers"> & { markers: (Omit<CentreMarker, "label"> & CalendarMeta)[] };
+  centres: Omit<MapLayers["centres"], "markers"> & { markers: (Omit<CentreMarker, "label" | "recordsText"> & CalendarMeta)[] };
 };
 
 type CalendarMeta = { region: string; peakMonth: number };
@@ -164,7 +164,8 @@ export function getMapLayers(format: Formatters, recordsLabel: (count: string) =
       ...centres,
       markers: centres.markers.map(({ region, peakMonth, ...m }) => ({
         ...m,
-        label: `${region} · ${format.month(peakMonth)}\n${recordsLabel(format.whole(m.records))}`,
+        label: `${region} · ${format.month(peakMonth)}`,
+        recordsText: recordsLabel(format.whole(m.records)),
       })),
     },
   };

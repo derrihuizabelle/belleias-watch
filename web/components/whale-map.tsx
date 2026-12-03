@@ -83,7 +83,7 @@ function overlaySources(layers: MapLayers): Record<string, SourceSpecification> 
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: layers.centres.markers.map((m) => point(m.lon, m.lat, { label: m.label, records: m.records })),
+        features: layers.centres.markers.map((m) => point(m.lon, m.lat, { label: m.label, recordsText: m.recordsText, records: m.records })),
       },
     },
   };
@@ -163,8 +163,6 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
         "text-field": ["get", "label"],
         "text-font": LABEL_FONT,
         "text-size": 13,
-        "text-line-height": 1.25,
-        "text-justify": "right",
         "text-anchor": "right",
         "text-offset": [-1, 0],
         "text-allow-overlap": true,
@@ -174,12 +172,12 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
   ];
 }
 
-function popupContent(date: string, region: string, dateFormat: Intl.DateTimeFormat) {
+function popupContent(title: string, detail: string) {
   const root = document.createElement("div");
   const strong = document.createElement("strong");
-  strong.textContent = dateFormat.format(new Date(`${date}T00:00:00Z`));
+  strong.textContent = title;
   const line = document.createElement("div");
-  line.textContent = region;
+  line.textContent = detail;
   root.append(strong, line);
   return root;
 }
@@ -244,22 +242,31 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
         const showPopup = (e: MapLayerMouseEvent) => {
           const feature = e.features?.[0];
           if (!feature || feature.geometry.type !== "Point" || !map) return;
-          const { date, region } = feature.properties as { date: string; region: string };
+          const props = feature.properties as
+            | { date: string; region: string }
+            | { label: string; recordsText: string };
+          // A sighting shows its date and region; a seasonal node, its region and record count.
+          const content =
+            "date" in props
+              ? popupContent(dateFormat.format(new Date(`${props.date}T00:00:00Z`)), props.region)
+              : popupContent(props.label, props.recordsText);
           popup
             .setLngLat(feature.geometry.coordinates as [number, number])
-            .setDOMContent(popupContent(date, region, dateFormat))
+            .setDOMContent(content)
             .addTo(map);
         };
         // Layer-bound listeners live on the map, so they survive basemap swaps.
-        map.on("mousemove", "sightings", (e) => {
-          map!.getCanvas().style.cursor = "pointer";
-          showPopup(e);
-        });
-        map.on("click", "sightings", showPopup);
-        map.on("mouseleave", "sightings", () => {
-          map!.getCanvas().style.cursor = "";
-          popup.remove();
-        });
+        for (const layer of ["sightings", "centre-markers"]) {
+          map.on("mousemove", layer, (e) => {
+            map!.getCanvas().style.cursor = "pointer";
+            showPopup(e);
+          });
+          map.on("click", layer, showPopup);
+          map.on("mouseleave", layer, () => {
+            map!.getCanvas().style.cursor = "";
+            popup.remove();
+          });
+        }
 
         setStatus("ready");
       });

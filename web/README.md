@@ -35,7 +35,7 @@ Restart `npm run dev` (or rebuild) after regenerating the file.
 - **Latest sightings**: the 300 most recent GBIF humpback records, darker = more recent.
 - **Seasonal shift (observed)**: a dashed line through the median position of each region's
   sightings since 2015, south to north (SC-RS → RJ-SP → Abrolhos → SE-BA → AL-RN), in the order the
-  season peaks there. Each node is labelled with its region, peak month and record count.
+  season peaks there. Each node is labelled with its region and peak month; hover it for its record count.
   The Nordeste is split at 10°S, and oceanic islands (Fernando de Noronha) are left out.
   The line follows an offshore copy of the coastline (Natural Earth, ~20 km out to sea), with each
   node drawn at its nearest point on that path. Colour and width show
