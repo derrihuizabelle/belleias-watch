@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { LOCALE_COOKIE, localeNames, localeTags, locales, type Locale } from "@/lib/i18n";
-import styles from "./segmented.module.css";
+import { GlobeIcon } from "./icons";
+import { Menu, MenuItemContent, menuItemClass } from "./menu";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -13,23 +14,21 @@ function remember(locale: Locale) {
 
 export function LanguageSwitcher({ current, label }: { current: Locale; label: string }) {
   return (
-    <nav aria-label={label} className={styles.group}>
+    <Menu label={label} icon={<GlobeIcon />}>
       {locales.map((locale) => (
         <Link
           key={locale}
           href={`/${locale}`}
           hrefLang={localeTags[locale]}
-          className={styles.option}
+          lang={localeTags[locale]}
+          role="menuitem"
+          className={menuItemClass}
           aria-current={locale === current ? "page" : undefined}
           onClick={() => remember(locale)}
         >
-          {locale.toUpperCase()}
-          <span className={styles.srOnly} lang={localeTags[locale]}>
-            {" "}
-            {localeNames[locale]}
-          </span>
+          <MenuItemContent checked={locale === current}>{localeNames[locale]}</MenuItemContent>
         </Link>
       ))}
-    </nav>
+    </Menu>
   );
 }

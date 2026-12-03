@@ -16,9 +16,9 @@
 
 .settings {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
+  gap: 2px;
+  justify-content: flex-end;
+  margin: -6px -6px -8px 0;
 }
 
 .title {

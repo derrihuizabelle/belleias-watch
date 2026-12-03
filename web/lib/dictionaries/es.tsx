@@ -10,7 +10,7 @@ export const es: Dictionary = {
   settings: {
     language: "Idioma",
     theme: "Tema",
-    themes: { light: "Claro", dark: "Oscuro", system: "Sistema" },
+    themes: { light: "Claro", dark: "Oscuro", system: "Automático" },
   },
   lede: "Ballenas jorobadas en la costa brasileña",
   forecast: {

@@ -53,13 +53,14 @@ The side panel also has:
 ## Languages and dark mode
 
 - **Languages**: English (`/en`), Portuguese (Brazil, `/pt`) and Spanish (`/es`), each prerendered as a
-  static page. `/` redirects to the visitor's language: the EN / PT / ES switcher's saved choice (a
-  `locale` cookie) wins, otherwise the browser's `Accept-Language` (any `pt-*` → `/pt`, any `es-*` →
-  `/es`, anything else → `/en`). The redirect lives in `proxy.ts`, which only runs on `/`.
+  static page. `/` redirects to the visitor's language: the language menu's saved choice (globe
+  button; a `locale` cookie) wins, otherwise the browser's `Accept-Language` (any `pt-*` → `/pt`, any
+  `es-*` → `/es`, anything else → `/en`). The redirect lives in `proxy.ts`, which only runs on `/`.
   Strings are in `lib/dictionaries/` (`en.tsx` defines the shape, so a missing key in `pt` or `es` is a
   type error); dates and numbers are formatted with `Intl` in `lib/format.ts`.
-- **Dark mode**: follows the system setting until the visitor picks Light, Dark or System in the
-  panel; the choice is saved in `localStorage` and applied by an inline script before the first paint.
+- **Dark mode**: follows the system setting until the visitor picks Light, Dark or Automatic in the
+  panel's theme menu (its icon shows the current setting); the choice is saved in `localStorage` and
+  applied by an inline script before the first paint.
   The map swaps between the OpenFreeMap `liberty` and `dark` styles and keeps its layers and toggles.
 
 ## Credits

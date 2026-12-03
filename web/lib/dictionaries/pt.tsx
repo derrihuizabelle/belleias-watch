@@ -10,7 +10,7 @@ export const pt: Dictionary = {
   settings: {
     language: "Idioma",
     theme: "Tema",
-    themes: { light: "Claro", dark: "Escuro", system: "Sistema" },
+    themes: { light: "Claro", dark: "Escuro", system: "Automático" },
   },
   lede: "Baleias-jubarte no litoral brasileiro",
   forecast: {

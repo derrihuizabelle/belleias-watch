@@ -1,30 +1,38 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { reapplyStoredTheme, setThemePreference, useThemePreference, type ThemePreference } from "@/lib/theme";
-import styles from "./segmented.module.css";
+import { AutoIcon, MoonIcon, SunIcon } from "./icons";
+import { Menu, MenuItemContent, menuItemClass } from "./menu";
 
 const OPTIONS: ThemePreference[] = ["light", "dark", "system"];
+
+const ICONS: Record<ThemePreference, ReactNode> = {
+  light: <SunIcon />,
+  dark: <MoonIcon />,
+  system: <AutoIcon />,
+};
 
 export function ThemeSwitcher({ label, names }: { label: string; names: Record<ThemePreference, string> }) {
   const preference = useThemePreference();
   useLayoutEffect(reapplyStoredTheme, []);
 
   return (
-    <fieldset className={styles.group}>
-      <legend className={styles.srOnly}>{label}</legend>
+    <Menu label={label} icon={ICONS[preference]}>
       {OPTIONS.map((option) => (
-        <label key={option} className={styles.option}>
-          <input
-            type="radio"
-            name="theme"
-            value={option}
-            checked={preference === option}
-            onChange={() => setThemePreference(option)}
-          />
-          <span>{names[option]}</span>
-        </label>
+        <button
+          key={option}
+          type="button"
+          role="menuitemradio"
+          aria-checked={preference === option}
+          className={menuItemClass}
+          onClick={() => setThemePreference(option)}
+        >
+          <MenuItemContent checked={preference === option} icon={ICONS[option]}>
+            {names[option]}
+          </MenuItemContent>
+        </button>
       ))}
-    </fieldset>
+    </Menu>
   );
 }

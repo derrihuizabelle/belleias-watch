@@ -11,7 +11,7 @@ export const en = {
   settings: {
     language: "Language",
     theme: "Theme",
-    themes: { light: "Light", dark: "Dark", system: "System" },
+    themes: { light: "Light", dark: "Dark", system: "Automatic" },
   },
   lede: "Humpback whales on the Brazilian coast",
   forecast: {

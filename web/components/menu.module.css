@@ -1,0 +1,90 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.menu {
+  /* Placed next to the button by menu.tsx; this corner is the no-JavaScript fallback. */
+  position: fixed;
+  inset: 8px 8px auto auto;
+  min-width: 176px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--foreground);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The highlight is the focus indicator, as in native menus: no highlight when a click opens the menu. */
+.item:focus {
+  outline: none;
+}
+
+.item:hover,
+.item:focus-visible {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.check {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+}
+
+@media (pointer: coarse) {
+  .button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .item {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
