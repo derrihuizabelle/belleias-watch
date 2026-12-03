@@ -1,0 +1,87 @@
+"""Export the data the web map needs to web/public/data/map.json.
+
+Two layers, both from the cleaned GBIF humpback records (occurrences.py):
+
+  * latest: the most recent sightings with coordinates (date, lat, lon, region).
+  * seasonal: where sightings concentrate in each month of the season, from
+    recent seasons. This is the *observed* seasonal shift along the coast, not
+    a route prediction: the data are scattered sightings, not tracked whales.
+
+The forecast and population outputs are copied in if they exist, so the page
+can show them next to the map. Run after the models:
+
+    cd models && ../.venv/bin/python -m belleias.web_export
+"""
+
+import datetime as dt
+import json
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+from belleias.occurrences import DATA_DIR, load
+
+OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
+LATEST = 300                     # sightings shown as points
+FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
+SEASON_MONTHS = range(6, 12)     # June to November
+MIN_MONTH_RECORDS = 30           # below this a month's centre is noise
+BAND = 0.75                      # degrees of latitude around the median for the longitude
+
+
+def latest(records, n=LATEST):
+    with_xy = sorted((r for r in records if r.lon is not None), key=lambda r: r.date, reverse=True)
+    return [{"date": r.date.isoformat(), "lat": round(r.lat, 4), "lon": round(r.lon, 4), "region": r.region}
+            for r in with_xy[:n]]
+
+
+def seasonal(records):
+    """Monthly centre of sightings: median latitude, then the median longitude
+    of sightings near that latitude, so the point stays on the coast instead of
+    averaging Bahia and Santa Catarina into the countryside."""
+    by_month = defaultdict(list)
+    for r in records:
+        if r.lon is not None and r.date.year >= FIRST_SEASON and r.date.month in SEASON_MONTHS:
+            by_month[r.date.month].append(r)
+    out = []
+    for month in SEASON_MONTHS:
+        recs = by_month.get(month, [])
+        if len(recs) < MIN_MONTH_RECORDS:
+            continue
+        lat = statistics.median(r.lat for r in recs)
+        near = [r.lon for r in recs if abs(r.lat - lat) <= BAND] or [r.lon for r in recs]
+        lats = sorted(r.lat for r in recs)
+        out.append({
+            "month": month,
+            "lat": round(lat, 4),
+            "lon": round(statistics.median(near), 4),
+            "records": len(recs),
+            # where the middle 80% of the month's sightings fall, north to south
+            "lat_p10": round(lats[int(0.1 * len(lats))], 4),
+            "lat_p90": round(lats[int(0.9 * (len(lats) - 1))], 4),
+        })
+    return out
+
+
+def read_prediction(name):
+    path = DATA_DIR / "predictions" / name
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def main():
+    records, _ = load("humpback")
+    data = {
+        "generated": dt.date.today().isoformat(),
+        "source": "GBIF occurrence records (CC BY 4.0): Happywhale, ICMBio (SISBio), iNaturalist and others",
+        "latest": latest(records),
+        "seasonal": {"first_season": FIRST_SEASON, "months": seasonal(records)},
+        "season_dates": read_prediction("season_dates.json"),
+        "population": read_prediction("population.json"),
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    print(f"wrote {OUT} ({len(data['latest'])} sightings, {len(data['seasonal']['months'])} months)")
+
+
+if __name__ == "__main__":
+    main()
