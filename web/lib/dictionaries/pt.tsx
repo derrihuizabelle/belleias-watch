@@ -30,11 +30,13 @@ export const pt: Dictionary = {
   },
   seasonal: {
     title: "Sobre o deslocamento sazonal",
-    note: (since): ReactNode => (
+    note: (since, south, southRecords): ReactNode => (
       <>
-        A linha laranja tracejada liga o centro mensal de todos os avistamentos desde {since}, de junho a novembro.
-        Ela mostra o <strong>deslocamento observado dos avistamentos</strong>, calculado a partir de registros
-        dispersos, <strong>não de baleias rastreadas</strong>, e não é uma previsão de rota.
+        A linha laranja tracejada liga onde ficam os avistamentos de cada região desde {since} (a posição mediana), de
+        sul a norte, na ordem em que a temporada atinge o pico em cada uma. Trechos mais apagados e finos se apoiam em
+        menos registros: o sul ({south}) tem só {southRecords}. Ela mostra o{" "}
+        <strong>deslocamento observado dos avistamentos</strong>, calculado a partir de registros dispersos,{" "}
+        <strong>não de baleias rastreadas</strong>, e não é uma previsão de rota.
       </>
     ),
   },
@@ -43,7 +45,17 @@ export const pt: Dictionary = {
     month: (month, centre, north, south, records) =>
       `${month}: centro em ${centre}, os 80% centrais entre ${north} e ${south}, ${records} registros`,
     caption:
-      "Barras: os 80% centrais dos avistamentos de cada mês (percentis 10 a 90 da latitude). Pontos: centro mensal, os mesmos pontos da linha tracejada no mapa. Números: registros por mês; barras mais apagadas se apoiam em menos registros.",
+      "Barras: os 80% centrais dos avistamentos de cada mês (percentis 10 a 90 da latitude). Pontos: centro mensal de todos os avistamentos. Números: registros por mês; barras mais apagadas se apoiam em menos registros.",
+  },
+  calendar: {
+    title: "Calendário por região",
+    note: "Aqui cada região tem sua própria linha, e a temporada aparece como uma onda que sobe para o norte: RJ-SP tem pico em junho e julho, Abrolhos em agosto e o Nordeste em agosto e setembro.",
+    region: "Região",
+    records: (count) => `${count} registros`,
+    cell: (region, month, share, records) => `${region}, ${month}: ${share} dos registros da região (${records})`,
+    legend: "Parcela dos registros de cada região",
+    caption: (south, records) =>
+      `Cada linha usa a escala da própria região: compare os meses dentro de uma linha, não as linhas entre si. O sul (${south}) tem só ${records} registros, então sua linha oscila mais; os dois picos, julho e outubro, combinam com baleias subindo para o norte e voltando para o sul, mas os avistamentos também refletem onde as pessoas observam, não só onde as baleias estão.`,
   },
   credits: {
     sightings: (gbif, license): ReactNode => (
@@ -73,6 +85,9 @@ export const pt: Dictionary = {
     latestHint: (count) => `${count} registros mais recentes`,
     legend: "A cor indica a idade, do mais recente ao mais antigo",
     seasonal: "Deslocamento sazonal (observado)",
-    seasonalHint: "Centro mensal dos avistamentos, não uma rota",
+    seasonalHint: "Centros regionais na ordem dos picos, não uma rota",
+    seasonalLegend: "Cor e espessura: registros por trecho",
+    fewerRecords: "Menos registros",
+    moreRecords: "Mais registros",
   },
 };

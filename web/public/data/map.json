@@ -1803,6 +1803,187 @@
    "region": "Nordeste"
   }
  ],
+ "calendar": {
+  "first_season": 2015,
+  "regions": [
+   {
+    "region": "Nordeste",
+    "records": 870,
+    "months": [
+     {
+      "month": 5,
+      "records": 1,
+      "share": 0.001
+     },
+     {
+      "month": 6,
+      "records": 6,
+      "share": 0.007
+     },
+     {
+      "month": 7,
+      "records": 150,
+      "share": 0.172
+     },
+     {
+      "month": 8,
+      "records": 380,
+      "share": 0.437
+     },
+     {
+      "month": 9,
+      "records": 251,
+      "share": 0.289
+     },
+     {
+      "month": 10,
+      "records": 66,
+      "share": 0.076
+     },
+     {
+      "month": 11,
+      "records": 16,
+      "share": 0.018
+     }
+    ],
+    "lat": -12.6294,
+    "lon": -37.96,
+    "peak_month": 8
+   },
+   {
+    "region": "BA-ES (Abrolhos)",
+    "records": 2719,
+    "months": [
+     {
+      "month": 5,
+      "records": 5,
+      "share": 0.002
+     },
+     {
+      "month": 6,
+      "records": 111,
+      "share": 0.041
+     },
+     {
+      "month": 7,
+      "records": 752,
+      "share": 0.277
+     },
+     {
+      "month": 8,
+      "records": 968,
+      "share": 0.356
+     },
+     {
+      "month": 9,
+      "records": 660,
+      "share": 0.243
+     },
+     {
+      "month": 10,
+      "records": 209,
+      "share": 0.077
+     },
+     {
+      "month": 11,
+      "records": 14,
+      "share": 0.005
+     }
+    ],
+    "lat": -17.9356,
+    "lon": -38.9263,
+    "peak_month": 8
+   },
+   {
+    "region": "RJ-SP",
+    "records": 1459,
+    "months": [
+     {
+      "month": 5,
+      "records": 54,
+      "share": 0.037
+     },
+     {
+      "month": 6,
+      "records": 523,
+      "share": 0.358
+     },
+     {
+      "month": 7,
+      "records": 637,
+      "share": 0.437
+     },
+     {
+      "month": 8,
+      "records": 199,
+      "share": 0.136
+     },
+     {
+      "month": 9,
+      "records": 31,
+      "share": 0.021
+     },
+     {
+      "month": 10,
+      "records": 8,
+      "share": 0.005
+     },
+     {
+      "month": 11,
+      "records": 7,
+      "share": 0.005
+     }
+    ],
+    "lat": -23.5,
+    "lon": -43.2098,
+    "peak_month": 7
+   },
+   {
+    "region": "SC-RS",
+    "records": 134,
+    "months": [
+     {
+      "month": 5,
+      "records": 7,
+      "share": 0.052
+     },
+     {
+      "month": 6,
+      "records": 14,
+      "share": 0.104
+     },
+     {
+      "month": 7,
+      "records": 42,
+      "share": 0.313
+     },
+     {
+      "month": 8,
+      "records": 25,
+      "share": 0.187
+     },
+     {
+      "month": 9,
+      "records": 17,
+      "share": 0.127
+     },
+     {
+      "month": 10,
+      "records": 29,
+      "share": 0.216
+     },
+     {
+      "month": 11,
+      "records": 0,
+      "share": 0.0
+     }
+    ],
+    "lat": -27.3418,
+    "lon": -46.8996,
+    "peak_month": 7
+   }
+  ]
+ },
  "seasonal": {
   "first_season": 2015,
   "months": [

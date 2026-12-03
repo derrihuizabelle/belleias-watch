@@ -20,9 +20,21 @@ export type MonthCentre = {
   lat_p90: number;
 };
 
-/** One labelled marker; months whose centres coincide share a marker. */
+type CalendarRegion = {
+  region: string;
+  records: number;
+  /** Median position of the region's sightings. */
+  lat: number;
+  lon: number;
+  peak_month: number;
+  /** `share` is the month's fraction of the region's own records. */
+  months: { month: number; records: number; share: number }[];
+};
+
+/** One regional centre on the seasonal line, labelled "region · peak month". */
 export type CentreMarker = { label: string; lat: number; lon: number; records: number };
-type CentreGroup = Omit<CentreMarker, "label"> & { first: number; last: number };
+/** A stretch of the seasonal line; `records` is the smaller count of its two ends. */
+export type CentreSegment = { from: [number, number]; to: [number, number]; records: number };
 
 /** Where the middle 80% of one month's sightings fall, north to south (shown as a chart, not on the map). */
 export type MonthSpread = { label: string; centre: number; south: number; north: number; records: number };
@@ -33,7 +45,8 @@ export type MapLayers = {
   newestLabel: string;
   oldestLabel: string;
   maxAgeDays: number;
-  centres: { path: [number, number][]; markers: CentreMarker[] };
+  /** Regional centres south to north, in the order the season peaks. */
+  centres: { segments: CentreSegment[]; markers: CentreMarker[]; minRecords: number; maxRecords: number };
   bounds: [[number, number], [number, number]];
 };
 
@@ -41,8 +54,10 @@ export type MapLayers = {
 type RawMapLayers = Omit<MapLayers, "newestLabel" | "oldestLabel" | "centres"> & {
   newestDate: string;
   oldestDate: string;
-  centres: { path: [number, number][]; groups: CentreGroup[] };
+  centres: Omit<MapLayers["centres"], "markers"> & { markers: (Omit<CentreMarker, "label"> & CalendarMeta)[] };
 };
+
+type CalendarMeta = { region: string; peakMonth: number };
 
 type ForecastPoint = { date: string; interval: Interval<string>; model: string; cv_mae_days: number };
 type PopulationPoint = { interval: Interval<number>; point?: number; median?: number };
@@ -51,6 +66,7 @@ const data = raw as unknown as {
   generated: string;
   source: string;
   latest: Sighting[];
+  calendar: { first_season: number; regions: CalendarRegion[] };
   seasonal: { first_season: number; months: MonthCentre[] };
   season_dates: {
     region: string;
@@ -74,30 +90,7 @@ const data = raw as unknown as {
 };
 
 const DAY_MS = 86_400_000;
-// Centres closer than this (degrees) share one marker so labels do not stack.
-const SAME_PLACE_DEG = 0.5;
-
 const toTime = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`);
-
-function groupCentres(months: MonthCentre[]): CentreGroup[] {
-  const groups: MonthCentre[][] = [];
-  for (const m of months) {
-    const current = groups.at(-1);
-    const anchor = current?.[0];
-    if (anchor && Math.hypot(m.lat - anchor.lat, m.lon - anchor.lon) < SAME_PLACE_DEG) {
-      current.push(m);
-    } else {
-      groups.push([m]);
-    }
-  }
-  return groups.map((g) => {
-    const records = g.reduce((sum, m) => sum + m.records, 0);
-    // Record-weighted centre of the grouped months.
-    const lat = g.reduce((sum, m) => sum + m.lat * m.records, 0) / records;
-    const lon = g.reduce((sum, m) => sum + m.lon * m.records, 0) / records;
-    return { first: g[0].month, last: g[g.length - 1].month, lat, lon, records };
-  });
-}
 
 function buildMapLayers(): RawMapLayers {
   const newestTime = Math.max(...data.latest.map((s) => toTime(s.date)));
@@ -112,7 +105,9 @@ function buildMapLayers(): RawMapLayers {
     return { ...s, ageDays };
   });
 
-  const months = data.seasonal.months;
+  // map.json lists regions north to south; the line runs south to north, the way the peaks move.
+  const regions = data.calendar.regions.toReversed();
+  const counts = regions.map((r) => r.records);
 
   let west = Infinity;
   let east = -Infinity;
@@ -125,14 +120,29 @@ function buildMapLayers(): RawMapLayers {
     north = Math.max(north, lat);
   };
   for (const s of sightings) extend(s.lon, s.lat);
-  for (const m of months) extend(m.lon, m.lat);
+  for (const r of regions) extend(r.lon, r.lat);
 
   return {
     sightings,
     newestDate: new Date(newestTime).toISOString().slice(0, 10),
     oldestDate,
     maxAgeDays,
-    centres: { path: months.map((m) => [m.lon, m.lat]), groups: groupCentres(months) },
+    centres: {
+      segments: regions.slice(1).map((r, i) => ({
+        from: [regions[i].lon, regions[i].lat],
+        to: [r.lon, r.lat],
+        records: Math.min(regions[i].records, r.records),
+      })),
+      markers: regions.map((r) => ({
+        lat: r.lat,
+        lon: r.lon,
+        records: r.records,
+        region: r.region,
+        peakMonth: r.peak_month,
+      })),
+      minRecords: Math.min(...counts),
+      maxRecords: Math.max(...counts),
+    },
     bounds: [
       [west, south],
       [east, north],
@@ -149,8 +159,11 @@ export function getMapLayers(format: Formatters): MapLayers {
     newestLabel: format.date(newestDate),
     oldestLabel: format.date(oldestDate),
     centres: {
-      path: centres.path,
-      markers: centres.groups.map(({ first, last, ...m }) => ({ ...m, label: format.monthRange(first, last) })),
+      ...centres,
+      markers: centres.markers.map(({ region, peakMonth, ...m }) => ({
+        ...m,
+        label: `${region} · ${format.month(peakMonth)}`,
+      })),
     },
   };
 }
@@ -181,6 +194,24 @@ export const getSeasonalSpread = (format: Formatters): MonthSpread[] =>
     north: m.lat_p90,
     records: m.records,
   }));
+
+/** One row of the regional calendar: each region's months on its own scale. */
+export type CalendarRow = {
+  region: string;
+  records: number;
+  months: { label: string; records: number; share: number }[];
+};
+
+export const getRegionCalendar = (format: Formatters): CalendarRow[] =>
+  data.calendar.regions.map((r) => ({
+    region: r.region,
+    records: r.records,
+    months: r.months.map((m) => ({ label: format.month(m.month), records: m.records, share: m.share })),
+  }));
+
+/** The southernmost region (last in map.json), named in the captions because its row rests on few records. */
+const south = data.calendar.regions[data.calendar.regions.length - 1];
+export const southRegion = { name: south.region, records: south.records };
 
 export const meta = {
   generated: data.generated,

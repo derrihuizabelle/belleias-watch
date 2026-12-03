@@ -31,10 +31,11 @@ export const en = {
   },
   seasonal: {
     title: "About the Seasonal Shift",
-    note: (since: number): ReactNode => (
+    note: (since: number, south: string, southRecords: string): ReactNode => (
       <>
-        The dashed orange line joins the monthly centre of all sightings since {since}, June to November. It is
-        the <strong>observed shift of sightings</strong>, built from scattered records,{" "}
+        The dashed orange line joins where each region’s sightings sit since {since} (their median position), south to
+        north, in the order the season peaks there. Fainter, thinner parts rest on fewer records: the south ({south})
+        has only {southRecords}. It is the <strong>observed shift of sightings</strong>, built from scattered records,{" "}
         <strong>not tracked whales</strong>, and not a predicted route.
       </>
     ),
@@ -44,7 +45,18 @@ export const en = {
     month: (month: string, centre: string, north: string, south: string, records: string) =>
       `${month}: centre ${centre}, middle 80% from ${north} to ${south}, ${records} records`,
     caption:
-      "Bars: middle 80% of each month’s sightings (10th–90th percentile of latitude). Dots: monthly centre, the same points as the dashed line on the map. Numbers: records per month; fainter bars rest on fewer records.",
+      "Bars: middle 80% of each month’s sightings (10th–90th percentile of latitude). Dots: monthly centre of all sightings. Numbers: records per month; fainter bars rest on fewer records.",
+  },
+  calendar: {
+    title: "Calendar by Region",
+    note: "Each region gets its own row here, so the season reads as a wave moving north: RJ-SP peaks in June–July, Abrolhos in August and the Nordeste in August–September.",
+    region: "Region",
+    records: (count: string) => `${count} records`,
+    cell: (region: string, month: string, share: string, records: string) =>
+      `${region}, ${month}: ${share} of the region’s records (${records})`,
+    legend: "Share of each region’s records",
+    caption: (south: string, records: string) =>
+      `Each row uses its own region’s scale, so compare months within a row, not rows with each other. The south (${south}) has only ${records} records, so its row is noisier; its two peaks, July and October, fit whales passing north and returning south, though sightings also reflect where people look, not only where whales are.`,
   },
   credits: {
     sightings: (gbif: ReactNode, license: ReactNode): ReactNode => (
@@ -74,7 +86,10 @@ export const en = {
     latestHint: (count: string) => `${count} most recent records`,
     legend: "Colour shows age, newest to oldest",
     seasonal: "Seasonal Shift (Observed)",
-    seasonalHint: "Monthly centre of sightings, not a route",
+    seasonalHint: "Regional centres in peak order, not a route",
+    seasonalLegend: "Colour and width: records behind each part",
+    fewerRecords: "Fewer records",
+    moreRecords: "More records",
   },
 };
 

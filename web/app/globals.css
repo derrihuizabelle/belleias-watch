@@ -9,6 +9,8 @@
   --accent: light-dark(#1d5f99, #7cb9f2);
   --sea: light-dark(#aad3df, #1b1b1d);
   --season: light-dark(#c2410c, #fb923c);
+  /* The few-records end of the seasonal line; matches PALETTE.seasonPale in whale-map.tsx. */
+  --season-pale: light-dark(#fdba74, #9a3412);
   --ramp-new: light-dark(#08306b, #e3f1ff);
   --ramp-mid: light-dark(#2b7bba, #5aa5e6);
   --ramp-old: light-dark(#9ecae1, #3d78b0);

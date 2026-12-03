@@ -85,6 +85,10 @@
   background: linear-gradient(to right, var(--ramp-new), var(--ramp-mid) 33%, var(--ramp-old));
 }
 
+.seasonRamp {
+  background: linear-gradient(to right, var(--season-pale), var(--season));
+}
+
 .rampLabels {
   display: flex;
   justify-content: space-between;
@@ -152,7 +156,9 @@
     padding: 8px 10px;
   }
 
-  .hint {
+  /* The ramp labels carry the meaning on small screens; the box would otherwise hide the line's north end. */
+  .hint,
+  .legendTitle {
     display: none;
   }
 }
