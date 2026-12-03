@@ -1,113 +1,129 @@
-import { forecast, formatDate, meta, population, seasonalSpread } from "@/lib/map-data";
+import type { Dictionary } from "@/lib/dictionaries";
+import type { Formatters } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
+import { forecast, getSeasonalSpread, meta, population } from "@/lib/map-data";
+import { LanguageSwitcher } from "./language-switcher";
 import { SeasonalChart } from "./seasonal-chart";
+import { ThemeSwitcher } from "./theme-switcher";
 import styles from "./info-panel.module.css";
 
-const PHASE_LABEL = { start: "Start", peak: "Peak", end: "End" } as const;
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
+type Props = { locale: Locale; dict: Dictionary; format: Formatters };
 
-const pct = (level: number) => `${Math.round(level * 100)}%`;
-
-export function InfoPanel() {
+export function InfoPanel({ locale, dict, format }: Props) {
   const popPoint = population.ref.point ?? population.ref.median ?? 0;
   const target = population.target.median ?? population.target.point ?? 0;
+  const contributors = meta.contributors.replace(/ and others$/, ` ${dict.credits.andOthers}`);
 
   return (
     <aside className={styles.panel} aria-labelledby="panel-title">
       <span className={styles.handle} aria-hidden="true" />
+      <div className={styles.settings}>
+        <LanguageSwitcher current={locale} label={dict.settings.language} />
+        <ThemeSwitcher label={dict.settings.theme} names={dict.settings.themes} />
+      </div>
       <header className={styles.header}>
         <h1 id="panel-title" className={styles.title} translate="no">
           Belleias Watch
         </h1>
-        <p className={styles.lede}>Humpback whales on the Brazilian coast</p>
+        <p className={styles.lede}>{dict.lede}</p>
       </header>
 
       <section className={styles.card} aria-labelledby="forecast-title">
         <h2 id="forecast-title" className={styles.cardTitle}>
-          {forecast.season} Season Forecast
+          {dict.forecast.title(forecast.season)}
         </h2>
         <p className={styles.sub}>{forecast.region}</p>
         <dl className={styles.phases}>
           {forecast.phases.map((p) => (
             <div key={p.key} className={styles.phase}>
-              <dt>{PHASE_LABEL[p.key]}</dt>
+              <dt>{dict.forecast.phases[p.key]}</dt>
               <dd>
-                <span className={styles.big}>{formatDate(p.date, "short")}</span>
+                <span className={styles.big}>{format.shortDate(p.date)}</span>
                 <span className={styles.range}>
-                  {formatDate(p.interval[0], "short")} – {formatDate(p.interval[1], "short")}
+                  {format.shortDate(p.interval[0])} – {format.shortDate(p.interval[1])}
                 </span>
               </dd>
             </div>
           ))}
         </dl>
         <p className={styles.note}>
-          Ranges are {pct(forecast.level)} intervals. Typical error in back-testing: ±
-          {forecast.phases.map((p) => p.cv_mae_days.toFixed(0)).join(" / ")} days (start / peak / end).
+          {dict.forecast.note(
+            format.percent(forecast.level),
+            forecast.phases.map((p) => format.whole(p.cv_mae_days)).join(" / "),
+          )}
         </p>
       </section>
 
       <section className={styles.card} aria-labelledby="population-title">
         <h2 id="population-title" className={styles.cardTitle}>
-          Population Estimate
+          {dict.population.title}
         </h2>
-        <p className={styles.sub}>{population.stock}</p>
+        <p className={styles.sub}>{dict.population.stock}</p>
         <dl className={styles.stats}>
           <div>
             <dt>{population.refSeason}</dt>
             <dd>
-              <span className={styles.big}>~{whole.format(popPoint)}</span>
+              <span className={styles.big}>~{format.whole(popPoint)}</span>
               <span className={styles.range}>
-                {whole.format(population.ref.interval[0])} – {whole.format(population.ref.interval[1])}
+                {format.whole(population.ref.interval[0])} – {format.whole(population.ref.interval[1])}
               </span>
             </dd>
           </div>
           <div>
-            <dt>{population.targetSeason} projection</dt>
+            <dt>{dict.population.projection(population.targetSeason)}</dt>
             <dd>
-              <span className={styles.big}>~{whole.format(target)}</span>
+              <span className={styles.big}>~{format.whole(target)}</span>
               <span className={styles.range}>
-                {whole.format(population.target.interval[0])} – {whole.format(population.target.interval[1])}
+                {format.whole(population.target.interval[0])} – {format.whole(population.target.interval[1])}
               </span>
             </dd>
           </div>
           <div>
-            <dt>Growth per year</dt>
+            <dt>{dict.population.growth}</dt>
             <dd>
-              <span className={styles.big}>{percent.format(population.growth.point ?? 0)}</span>
+              <span className={styles.big}>{format.change(population.growth.point ?? 0)}</span>
               <span className={styles.range}>
-                {percent.format(population.growth.interval[0])} to {percent.format(population.growth.interval[1])}
+                {dict.population.growthRange(
+                  format.change(population.growth.interval[0]),
+                  format.change(population.growth.interval[1]),
+                )}
               </span>
             </dd>
           </div>
         </dl>
         <p className={styles.note}>
-          Mark–resight from {whole.format(population.photographed)} photo-identified whales, assuming{" "}
-          {pct(population.survivalAssumed)} yearly survival. Ranges are {pct(population.level)} intervals.
+          {dict.population.note(
+            format.whole(population.photographed),
+            format.percent(population.survivalAssumed),
+            format.percent(population.level),
+          )}
         </p>
       </section>
 
       <section className={styles.card} aria-labelledby="seasonal-title">
         <h2 id="seasonal-title" className={styles.cardTitle}>
-          About the Seasonal Shift
+          {dict.seasonal.title}
         </h2>
-        <p className={styles.note}>
-          The dashed orange line joins the monthly centre of all sightings since {meta.firstSeason}, June to
-          November. It is the <strong>observed shift of sightings</strong>, built from scattered records,{" "}
-          <strong>not tracked whales</strong>, and not a predicted route.
-        </p>
-        <SeasonalChart months={seasonalSpread} />
+        <p className={styles.note}>{dict.seasonal.note(meta.firstSeason)}</p>
+        <SeasonalChart months={getSeasonalSpread(format)} text={dict.chart} format={format} />
       </section>
 
       <footer className={styles.footer}>
         <p>
-          Sightings: <a href="https://www.gbif.org/">GBIF</a> occurrence data,{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {meta.source}.
+          {dict.credits.sightings(
+            <a href="https://www.gbif.org/">GBIF</a>,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+          )}{" "}
+          {dict.credits.records(contributors)}
         </p>
         <p>
-          Map: <a href="https://openfreemap.org/">OpenFreeMap</a>, <a href="https://openmaptiles.org/">© OpenMapTiles</a>,
-          data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
+          {dict.credits.map(
+            <a href="https://openfreemap.org/">OpenFreeMap</a>,
+            <a href="https://openmaptiles.org/">© OpenMapTiles</a>,
+            <a href="https://www.openstreetmap.org/copyright">{dict.credits.osm}</a>,
+          )}
         </p>
-        <p>Data generated {formatDate(meta.generated)}.</p>
+        <p>{dict.credits.generated(format.date(meta.generated))}</p>
       </footer>
     </aside>
   );

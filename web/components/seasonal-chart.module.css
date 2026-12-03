@@ -21,14 +21,14 @@
 }
 
 .spread {
-  stroke: #c2410c;
+  stroke: var(--season);
   stroke-width: 8;
   stroke-linecap: round;
 }
 
 .centre {
-  fill: #fff;
-  stroke: #c2410c;
+  fill: var(--surface);
+  stroke: var(--season);
   stroke-width: 2.5;
 }
 

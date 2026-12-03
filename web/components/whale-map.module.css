@@ -82,13 +82,66 @@
 .ramp {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(to right, #08306b, #2b7bba 33%, #9ecae1);
+  background: linear-gradient(to right, var(--ramp-new), var(--ramp-mid) 33%, var(--ramp-old));
 }
 
 .rampLabels {
   display: flex;
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
+}
+
+/* MapLibre's popup and controls are white by default; follow the page theme instead. */
+.wrap :global(.maplibregl-popup-content) {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.wrap :global(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
+.wrap :global(.maplibregl-popup-anchor-top-left .maplibregl-popup-tip),
+.wrap :global(.maplibregl-popup-anchor-top-right .maplibregl-popup-tip) {
+  border-bottom-color: var(--surface);
+}
+
+.wrap :global(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip),
+.wrap :global(.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip),
+.wrap :global(.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip) {
+  border-top-color: var(--surface);
+}
+
+.wrap :global(.maplibregl-popup-anchor-left .maplibregl-popup-tip) {
+  border-right-color: var(--surface);
+}
+
+.wrap :global(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
+  border-left-color: var(--surface);
+}
+
+.wrap :global(.maplibregl-ctrl-group),
+.wrap :global(.maplibregl-ctrl-attrib) {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.wrap :global(.maplibregl-ctrl-group button + button) {
+  border-top-color: var(--line);
+}
+
+.wrap :global(.maplibregl-ctrl-attrib a) {
+  color: var(--foreground);
+}
+
+/* The control icons are dark SVGs; invert them only when the dark theme is showing. */
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .wrap :global(.maplibregl-ctrl-icon),
+  :global(:root:not([data-theme="light"])) .wrap :global(.maplibregl-ctrl-attrib-button) {
+    filter: invert(1);
+  }
+}
+
+:global(:root[data-theme="dark"]) .wrap :global(.maplibregl-ctrl-icon),
+:global(:root[data-theme="dark"]) .wrap :global(.maplibregl-ctrl-attrib-button) {
+  filter: invert(1);
 }
 
 @media (width <= 760px) {

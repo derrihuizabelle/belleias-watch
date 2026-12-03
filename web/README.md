@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>.
+Then open <http://localhost:3000>. It redirects to `/en`, `/pt` or `/es`.
 
 `npm run build && npm start` serves the production build. `npm run lint` runs ESLint.
 
@@ -37,6 +37,18 @@ Restart `npm run dev` (or rebuild) after regenerating the file.
   drawn as a dashed line. A chart in the side panel shows each month's 10th–90th
   percentile latitude range.
   It is built from scattered sightings, not tracked whales, and is not a route prediction.
+
+## Languages and dark mode
+
+- **Languages**: English (`/en`), Portuguese (Brazil, `/pt`) and Spanish (`/es`), each prerendered as a
+  static page. `/` redirects to the visitor's language: the EN / PT / ES switcher's saved choice (a
+  `locale` cookie) wins, otherwise the browser's `Accept-Language` (any `pt-*` → `/pt`, any `es-*` →
+  `/es`, anything else → `/en`). The redirect lives in `proxy.ts`, which only runs on `/`.
+  Strings are in `lib/dictionaries/` (`en.tsx` defines the shape, so a missing key in `pt` or `es` is a
+  type error); dates and numbers are formatted with `Intl` in `lib/format.ts`.
+- **Dark mode**: follows the system setting until the visitor picks Light, Dark or System in the
+  panel; the choice is saved in `localStorage` and applied by an inline script before the first paint.
+  The map swaps between the OpenFreeMap `liberty` and `dark` styles and keeps its layers and toggles.
 
 ## Credits
 
