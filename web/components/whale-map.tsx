@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type {
   ExpressionSpecification,
+  GeoJSONSource,
   LayerSpecification,
   Map as MapLibreMap,
   MapLayerMouseEvent,
   SourceSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Dictionary } from "@/lib/dictionaries";
+import { BASE_PATH } from "@/lib/base-path";
+import { clientDictionaries } from "@/lib/dictionaries/client";
+import { AREAS, useArea, usePeriod, type Area } from "@/lib/filters";
+import { getFormatters } from "@/lib/format";
+import { localeTags, type Locale } from "@/lib/i18n";
 import type { MapLayers } from "@/lib/map-data";
+import { pickSightings, withAges, type Period, type SightingRow } from "@/lib/period";
 import { getResolvedTheme, useResolvedTheme, type Theme } from "@/lib/theme";
+import { AreaFilter, PeriodFilter } from "./filters";
 import styles from "./whale-map.module.css";
-
-/** The map's strings, already formatted on the server. */
-export type MapText = Omit<Dictionary["map"], "latestHint"> & { latestHint: string };
 
 const STYLE_URL: Record<Theme, string> = {
   light: "https://tiles.openfreemap.org/styles/liberty",
@@ -30,6 +34,55 @@ const LAYER_GROUPS = {
 } as const;
 type LayerGroup = keyof typeof LAYER_GROUPS;
 type Visibility = Record<LayerGroup, boolean>;
+
+/** The Areas where each layer group can be shown; elsewhere its toggle is disabled with a reason. */
+const LAYER_AREAS: Record<LayerGroup, readonly Area[]> = {
+  latest: AREAS,
+  // A coastal summary: only readable at the Brazil zoom.
+  seasonal: ["brazil"],
+};
+
+/** What the map shows: the visitor's toggles, minus the groups the Area does not offer. */
+const shownGroups = (visible: Visibility, area: Area) =>
+  Object.fromEntries(
+    Object.entries(visible).map(([group, on]) => [group, on && LAYER_AREAS[group as LayerGroup].includes(area)]),
+  ) as Visibility;
+
+/** Brazil fits the data; the wider Areas use fixed boxes ([west, south], [east, north]). */
+const AREA_BOUNDS: Record<Exclude<Area, "brazil">, [[number, number], [number, number]]> = {
+  // From the Brazilian coast to the South Georgia and South Sandwich feeding ground and the African coast.
+  "south-atlantic": [
+    [-70, -62],
+    [20, 5],
+  ],
+  world: [
+    [-180, -65],
+    [180, 72],
+  ],
+};
+const boundsFor = (area: Area, layers: MapLayers) => (area === "brazil" ? layers.bounds : AREA_BOUNDS[area]);
+const FIT_PADDING = { top: 64, right: 56, bottom: 48, left: 40 };
+/** On a wide map the filter box covers the west of the wide Areas, so they fit to its right. */
+const fitPadding = (area: Area, mapWidth: number) =>
+  area !== "brazil" && mapWidth > 760 ? { ...FIT_PADDING, left: 300 } : FIT_PADDING;
+
+/** The sightings layer's data: the server's latest, or the latest of the chosen period. */
+type LatestSightings = Pick<MapLayers, "sightings" | "maxAgeDays" | "newestLabel" | "oldestLabel">;
+
+// sightings.json (see web_export.yearly_sightings), fetched once, when the visitor first narrows the period.
+let yearlyRows: Promise<SightingRow[]> | undefined;
+function loadYearlyRows() {
+  yearlyRows ??= fetch(`${BASE_PATH}/data/sightings.json`)
+    .then((response) => {
+      if (!response.ok) throw new Error(`sightings.json: HTTP ${response.status}`);
+      return response.json() as Promise<SightingRow[]>;
+    })
+    .catch((error: unknown) => {
+      yearlyRows = undefined; // let a later period change retry
+      throw error;
+    });
+  return yearlyRows;
+}
 
 /** Colours per basemap: newest sightings stand out most against each background. */
 const PALETTE: Record<Theme, Record<string, string>> = {
@@ -59,15 +112,19 @@ function point(lon: number, lat: number, properties: Record<string, string | num
   return { type: "Feature" as const, geometry: { type: "Point" as const, coordinates: [lon, lat] }, properties };
 }
 
-function overlaySources(layers: MapLayers): Record<string, SourceSpecification> {
+/** `age` runs from 0 (newest) to 1 (oldest), so the paint stays the same whatever the period. */
+function sightingsData(latest: LatestSightings) {
   return {
-    sightings: {
-      type: "geojson",
-      data: {
-        type: "FeatureCollection",
-        features: layers.sightings.map((s) => point(s.lon, s.lat, { date: s.date, region: s.region, ageDays: s.ageDays })),
-      },
-    },
+    type: "FeatureCollection" as const,
+    features: latest.sightings.map((s) =>
+      point(s.lon, s.lat, { date: s.date, region: s.region, age: latest.maxAgeDays ? s.ageDays / latest.maxAgeDays : 0 }),
+    ),
+  };
+}
+
+function overlaySources(layers: MapLayers, latest: LatestSightings): Record<string, SourceSpecification> {
+  return {
+    sightings: { type: "geojson", data: sightingsData(latest) },
     "centre-path": {
       type: "geojson",
       data: {
@@ -93,17 +150,7 @@ function overlaySources(layers: MapLayers): Record<string, SourceSpecification> 
 function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): LayerSpecification[] {
   const c = PALETTE[theme];
   const vis = (group: LayerGroup) => (visible[group] ? "visible" : "none");
-  const ageColor: ExpressionSpecification = [
-    "interpolate",
-    ["linear"],
-    ["get", "ageDays"],
-    0,
-    c.new,
-    layers.maxAgeDays / 3,
-    c.mid,
-    layers.maxAgeDays,
-    c.old,
-  ];
+  const ageColor: ExpressionSpecification = ["interpolate", ["linear"], ["get", "age"], 0, c.new, 1 / 3, c.mid, 1, c.old];
   // Few records = pale and thin, many = strong and thick.
   const { minRecords, maxRecords } = layers.centres;
   const byRecords = <T extends string | number>(low: T, high: T): ExpressionSpecification => [
@@ -121,12 +168,12 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
       id: "sightings",
       type: "circle",
       source: "sightings",
-      layout: { visibility: vis("latest"), "circle-sort-key": ["-", 0, ["get", "ageDays"]] },
+      layout: { visibility: vis("latest"), "circle-sort-key": ["-", 0, ["get", "age"]] },
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 3.5, 8, 7],
         "circle-color": ageColor,
         // Older points fade less on the dark basemap, where they would otherwise sink into the water.
-        "circle-opacity": ["interpolate", ["linear"], ["get", "ageDays"], 0, 0.95, layers.maxAgeDays, theme === "dark" ? 0.7 : 0.55],
+        "circle-opacity": ["interpolate", ["linear"], ["get", "age"], 0, 0.95, 1, theme === "dark" ? 0.7 : 0.55],
         "circle-stroke-color": c.stroke,
         "circle-stroke-width": 1,
       },
@@ -182,18 +229,101 @@ function popupContent(title: string, detail: string) {
   return root;
 }
 
-type Props = { layers: MapLayers; text: MapText; intlLocale: string };
+/** Shows or hides each layer group on the map; layers added later get `shown` through overlayLayers. */
+function applyVisibility(map: MapLibreMap | null, shown: Visibility) {
+  if (!map?.isStyleLoaded()) return;
+  for (const group of Object.keys(LAYER_GROUPS) as LayerGroup[]) {
+    for (const id of LAYER_GROUPS[group]) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", shown[group] ? "visible" : "none");
+    }
+  }
+}
 
-export function WhaleMap({ layers, text, intlLocale }: Props) {
+/** One layer toggle; `unavailable` (the reason) disables it, `note` adds an always-visible remark, `children` is its legend. */
+function LayerToggle({
+  label,
+  hint,
+  checked,
+  unavailable,
+  note,
+  onChange,
+  children,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  unavailable?: string;
+  note?: string;
+  onChange: (on: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <label className={styles.toggle}>
+        <input type="checkbox" checked={checked} disabled={unavailable !== undefined} onChange={(e) => onChange(e.target.checked)} />
+        <span>
+          {label}
+          <span className={styles.hint}>{hint}</span>
+          {unavailable ?? note ? <span className={styles.reason}>{unavailable ?? note}</span> : null}
+        </span>
+      </label>
+      {checked ? children : null}
+    </>
+  );
+}
+
+type Props = { layers: MapLayers; locale: Locale; seasons: Period };
+
+export function WhaleMap({ layers, locale, seasons }: Props) {
+  const { map: text, filters: filtersText } = clientDictionaries[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true });
   // Read at load time so a toggle flipped before the map is ready still applies.
   const visibleRef = useRef(visible);
+  const area = useArea();
+  const areaRef = useRef(area);
   // The theme whose basemap is on the map now, so a theme change swaps it only once.
   const mapThemeRef = useRef<Theme | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const theme = useResolvedTheme();
+  const format = useMemo(() => getFormatters(locale), [locale]);
+  // Small screens fold Area and Period behind one button so the box leaves room for the map.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+
+  // The default period shows the server's sightings; a narrower one needs sightings.json.
+  const period = usePeriod();
+  const [rows, setRows] = useState<SightingRow[] | null>(null);
+  const [rowsFailed, setRowsFailed] = useState(false);
+  useEffect(() => {
+    if (!period || rows) return;
+    let cancelled = false;
+    loadYearlyRows().then(
+      (loaded) => {
+        if (!cancelled) setRows(loaded);
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (!cancelled) setRowsFailed(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [period, rows]);
+
+  const latest = useMemo<LatestSightings>(() => {
+    if (!period || !rows) return layers;
+    // Only after a visitor's choice, never during hydration, so the dates can be formatted in the browser.
+    const picked = withAges(pickSightings(rows, period, layers.sightings.length));
+    return {
+      ...picked,
+      newestLabel: picked.newestDate && format.date(picked.newestDate),
+      oldestLabel: picked.oldestDate && format.date(picked.oldestDate),
+    };
+  }, [period, rows, layers, format]);
+  const latestRef = useRef(latest);
 
   useEffect(() => {
     let cancelled = false;
@@ -208,8 +338,8 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
       map = new maplibregl.Map({
         container: containerRef.current,
         style: STYLE_URL[initialTheme],
-        bounds: layers.bounds,
-        fitBoundsOptions: { padding: { top: 64, right: 56, bottom: 48, left: 40 } },
+        bounds: boundsFor(areaRef.current, layers),
+        fitBoundsOptions: { padding: fitPadding(areaRef.current, containerRef.current.clientWidth) },
         attributionControl: { compact: true },
         locale: {
           "Map.Title": text.title,
@@ -230,15 +360,14 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
         if (!map) return;
         // A theme switch before "load" already added the overlay through setStyle.
         if (!map.getSource("sightings")) {
-          for (const [id, source] of Object.entries(overlaySources(layers))) map.addSource(id, source);
-          for (const layer of overlayLayers(layers, mapThemeRef.current ?? initialTheme, visibleRef.current)) {
-            map.addLayer(layer);
-          }
+          for (const [id, source] of Object.entries(overlaySources(layers, latestRef.current))) map.addSource(id, source);
+          const shown = shownGroups(visibleRef.current, areaRef.current);
+          for (const layer of overlayLayers(layers, mapThemeRef.current ?? initialTheme, shown)) map.addLayer(layer);
         }
 
         const popup = new maplibregl.Popup({ closeButton: false, offset: 8, maxWidth: "220px" });
         // Built once: the popup re-renders on every mousemove over a sighting.
-        const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: "medium", timeZone: "UTC" });
+        const dateFormat = new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "medium", timeZone: "UTC" });
         const showPopup = (e: MapLayerMouseEvent) => {
           const feature = e.features?.[0];
           if (!feature || feature.geometry.type !== "Point" || !map) return;
@@ -280,7 +409,7 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
       mapRef.current = null;
       mapThemeRef.current = null;
     };
-  }, [layers, text, intlLocale]);
+  }, [layers, text, locale]);
 
   // Swap the basemap when the theme changes, carrying our sources and layers (and their visibility) over.
   useEffect(() => {
@@ -290,22 +419,36 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
     map.setStyle(STYLE_URL[theme], {
       transformStyle: (_previous, next) => ({
         ...next,
-        sources: { ...next.sources, ...overlaySources(layers) },
-        layers: [...next.layers, ...overlayLayers(layers, theme, visibleRef.current)],
+        sources: { ...next.sources, ...overlaySources(layers, latestRef.current) },
+        layers: [...next.layers, ...overlayLayers(layers, theme, shownGroups(visibleRef.current, areaRef.current))],
       }),
     });
   }, [theme, layers]);
+
+  // A new period swaps the sightings in place.
+  useEffect(() => {
+    latestRef.current = latest;
+    (mapRef.current?.getSource("sightings") as GeoJSONSource | undefined)?.setData(sightingsData(latest));
+  }, [latest]);
+
+  // A new Area fits the map to it and hides the layers it does not offer.
+  useEffect(() => {
+    if (areaRef.current === area) return;
+    areaRef.current = area;
+    const map = mapRef.current;
+    map?.fitBounds(boundsFor(area, layers), { padding: fitPadding(area, map.getContainer().clientWidth) });
+    applyVisibility(mapRef.current, shownGroups(visibleRef.current, area));
+  }, [area, layers]);
 
   function toggle(group: LayerGroup, on: boolean) {
     const next = { ...visibleRef.current, [group]: on };
     visibleRef.current = next;
     setVisible(next);
-    const map = mapRef.current;
-    if (!map?.isStyleLoaded()) return;
-    for (const id of LAYER_GROUPS[group]) {
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-    }
+    applyVisibility(mapRef.current, shownGroups(next, areaRef.current));
   }
+
+  const shown = shownGroups(visible, area);
+  const unavailable = (group: LayerGroup) => (LAYER_AREAS[group].includes(area) ? undefined : filtersText.onlyInBrazil);
 
   return (
     <div className={styles.wrap}>
@@ -316,43 +459,58 @@ export function WhaleMap({ layers, text, intlLocale }: Props) {
         </p>
       ) : null}
 
-      <fieldset className={styles.controls}>
-        <legend className={styles.controlsTitle}>{text.layers}</legend>
-        <label className={styles.toggle}>
-          <input type="checkbox" checked={visible.latest} onChange={(e) => toggle("latest", e.target.checked)} />
-          <span>
-            {text.latest}
-            <span className={styles.hint}>{text.latestHint}</span>
-          </span>
-        </label>
-        {visible.latest ? (
-          <div className={styles.legend}>
-            <span className={styles.legendTitle}>{text.legend}</span>
-            <span className={styles.ramp} aria-hidden="true" />
-            <span className={styles.rampLabels}>
-              <span>{layers.newestLabel}</span>
-              <span>{layers.oldestLabel}</span>
-            </span>
-          </div>
-        ) : null}
-        <label className={styles.toggle}>
-          <input type="checkbox" checked={visible.seasonal} onChange={(e) => toggle("seasonal", e.target.checked)} />
-          <span>
-            {text.seasonal}
-            <span className={styles.hint}>{text.seasonalHint}</span>
-          </span>
-        </label>
-        {visible.seasonal ? (
-          <div className={styles.legend}>
-            <span className={styles.legendTitle}>{text.seasonalLegend}</span>
-            <span className={`${styles.ramp} ${styles.seasonRamp}`} aria-hidden="true" />
-            <span className={styles.rampLabels}>
-              <span>{text.fewerRecords}</span>
-              <span>{text.moreRecords}</span>
-            </span>
-          </div>
-        ) : null}
-      </fieldset>
+      <div className={styles.controls} role="group" aria-label={filtersText.title}>
+        <button
+          type="button"
+          className={styles.filtersButton}
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          {filtersText.title}: {filtersText.areas[area]} · {(period ?? seasons).join("–")}
+        </button>
+        <div id={filtersId} className={styles.filters} data-open={filtersOpen || undefined}>
+          <AreaFilter text={filtersText} />
+          <PeriodFilter text={filtersText} seasons={seasons} />
+        </div>
+        <fieldset className={styles.layers}>
+          <legend className={styles.controlsTitle}>{text.layers}</legend>
+          <LayerToggle
+            label={text.latest}
+            hint={text.latestHint(format.whole(latest.sightings.length))}
+            checked={shown.latest}
+            unavailable={unavailable("latest")}
+            note={period && rowsFailed ? filtersText.periodError : undefined}
+            onChange={(on) => toggle("latest", on)}
+          >
+            <div className={styles.legend}>
+              <span className={styles.legendTitle}>{text.legend}</span>
+              <span className={styles.ramp} aria-hidden="true" />
+              <span className={styles.rampLabels}>
+                <span>{latest.newestLabel}</span>
+                <span>{latest.oldestLabel}</span>
+              </span>
+            </div>
+          </LayerToggle>
+          <LayerToggle
+            label={text.seasonal}
+            hint={text.seasonalHint}
+            checked={shown.seasonal}
+            unavailable={unavailable("seasonal")}
+            note={period ? filtersText.notFiltered : undefined}
+            onChange={(on) => toggle("seasonal", on)}
+          >
+            <div className={styles.legend}>
+              <span className={styles.legendTitle}>{text.seasonalLegend}</span>
+              <span className={`${styles.ramp} ${styles.seasonRamp}`} aria-hidden="true" />
+              <span className={styles.rampLabels}>
+                <span>{text.fewerRecords}</span>
+                <span>{text.moreRecords}</span>
+              </span>
+            </div>
+          </LayerToggle>
+        </fieldset>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
-import type { CalendarRow } from "@/lib/map-data";
+import type { CalendarRow } from "@/lib/period";
 import styles from "./region-calendar.module.css";
 
 type Props = {

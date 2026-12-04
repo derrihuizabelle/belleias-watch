@@ -1,0 +1,111 @@
+.group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  float: left;
+  width: 100%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Native radios, drawn as one segmented control; arrow keys move between them. */
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--line);
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment span {
+  display: block;
+  padding: 5px 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--foreground);
+}
+
+.segment:hover span {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.segment input:checked + span {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px var(--surface);
+}
+
+.years {
+  display: flex;
+  gap: 8px;
+}
+
+.year {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.year select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.periodNote {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (width <= 760px) {
+  .hint {
+    display: none;
+  }
+}

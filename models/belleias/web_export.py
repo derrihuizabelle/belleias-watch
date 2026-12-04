@@ -3,6 +3,7 @@
 Two layers, both from the cleaned GBIF humpback records (occurrences.py):
 
   * latest: the most recent sightings with coordinates (date, lat, lon, region).
+    sightings.json holds the newest of each season, for the page's period filter.
   * calendar: for each coastal region, how its sightings spread over the
     months May to November. Small regions (the south has ~2% of records)
     vanish from a median, so this shows each region on its own scale.
@@ -26,6 +27,8 @@ from pathlib import Path
 from belleias.occurrences import DATA_DIR, load
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
+# Fetched by the page only when the visitor picks a period, so the first load stays small.
+YEARLY_OUT = OUT.with_name("sightings.json")
 LATEST = 300                     # sightings shown as points
 FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
 SEASON_MONTHS = range(6, 12)     # June to November
@@ -53,6 +56,20 @@ def latest(records, n=LATEST):
     with_xy = sorted((r for r in records if r.lon is not None), key=lambda r: r.date, reverse=True)
     return [{"date": r.date.isoformat(), "lat": round(r.lat, 4), "lon": round(r.lon, 4), "region": r.region}
             for r in with_xy[:n]]
+
+
+def yearly_sightings(records, n=LATEST):
+    """The newest n sightings with coordinates of each season since FIRST_SEASON,
+    newest first, as compact [date, lat, lon, region] rows. That is enough for
+    the page to show the n newest sightings of any range of years."""
+    per_year = defaultdict(int)
+    out = []
+    for r in latest(records, n=len(records)):
+        year = int(r["date"][:4])
+        if year >= FIRST_SEASON and per_year[year] < n:
+            per_year[year] += 1
+            out.append([r["date"], r["lat"], r["lon"], r["region"]])
+    return out
 
 
 def seasonal(records):
@@ -97,13 +114,16 @@ def map_region(r):
 
 def calendar(records):
     """Per region, north to south: records per month and each month's share of
-    that region's records, so a region with few sightings still shows its shape."""
+    that region's records, so a region with few sightings still shows its shape.
+    `years` holds the same monthly counts per season, so the page can filter by period."""
     counts = defaultdict(int)
+    by_year = defaultdict(lambda: [0] * len(CALENDAR_MONTHS))
     points = defaultdict(list)
     for r in records:
         region = map_region(r)
         if region and r.date.year >= FIRST_SEASON and r.date.month in CALENDAR_MONTHS:
             counts[(region, r.date.month)] += 1
+            by_year[(region, r.date.year)][r.date.month - CALENDAR_MONTHS.start] += 1
             points[region].append(r)
     out = []
     for _, region in MAP_REGIONS:
@@ -111,7 +131,9 @@ def calendar(records):
         total = sum(m["records"] for m in months)
         for m in months:
             m["share"] = round(m["records"] / total, 3) if total else 0.0
-        entry = {"region": region, "records": total, "months": months}
+        years = sorted(y for reg, y in by_year if reg == region)
+        entry = {"region": region, "records": total, "months": months,
+                 "years": {str(y): by_year[(region, y)] for y in years}}
         pts = points[region]
         if pts:
             # Where the region's sightings are, for the map's south-to-north line.
@@ -167,6 +189,7 @@ def main():
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    YEARLY_OUT.write_text(json.dumps(yearly_sightings(records), ensure_ascii=False, separators=(",", ":")))
     print(f"wrote {OUT} ({len(data['latest'])} sightings, {len(data['seasonal']['months'])} months)")
 
 

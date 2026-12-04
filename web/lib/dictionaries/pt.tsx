@@ -74,6 +74,24 @@ export const pt: Dictionary = {
     osm: "© colaboradores do OpenStreetMap",
     generated: (date) => `Dados gerados em ${date}.`,
   },
+  filters: {
+    title: "Filtros",
+    area: "Área",
+    areas: { brazil: "Brasil", "south-atlantic": "Atlântico Sul", world: "Mundo" },
+    period: "Período",
+    from: "De",
+    to: "Até",
+    periodHint: "Filtra os avistamentos e o calendário por região",
+    notFiltered: "Todas as temporadas: não segue o período",
+    periodError: "Não foi possível carregar os avistamentos deste período; aparecem os mais recentes.",
+    onlyInBrazil: "Só na área Brasil",
+    comingSoon: {
+      "south-atlantic":
+        "Em breve aqui: conexões, as mesmas baleias fotografadas no litoral brasileiro e na área de alimentação das ilhas Geórgia do Sul e Sandwich do Sul, e essa área de alimentação como uma linha no calendário por região.",
+      world:
+        "Em breve aqui: a temporada de oito áreas de reprodução lado a lado e rastreamentos por satélite de baleias de outras populações.",
+    },
+  },
   map: {
     title: "Mapa de avistamentos de baleias-jubarte no litoral brasileiro",
     zoomIn: "Aproximar",

@@ -1,7 +1,7 @@
 import datetime as dt
 
 from belleias.occurrences import Record
-from belleias.web_export import calendar, latest, seasonal, seasonal_path
+from belleias.web_export import calendar, latest, seasonal, seasonal_path, yearly_sightings
 
 
 def rec(date, lat, lon):
@@ -62,3 +62,28 @@ def test_seasonal_path_snaps_nodes_and_cuts_the_path_between_them():
     assert (piece["from"], piece["to"], piece["records"]) == ("S", "N", 10)
     assert piece["coords"][0] == [-40.0, -28] and piece["coords"][-1] == [-40.0, -12]
     assert regions[1]["line_lat"] == -28 and regions[0]["line_lat"] == -12
+
+
+def test_calendar_per_year_counts_sum_to_the_region_totals():
+    def sc(y, m):
+        return Record("SC-RS", dt.date(y, m, 1), "hw", "", -28.0, -48.5)
+    records = [sc(2016, 7)] * 2 + [sc(2016, 10)] + [sc(2020, 7)] * 3 + [sc(2010, 7)] * 9
+    regions = {r["region"]: r for r in calendar(records)}
+    years = regions["SC-RS"]["years"]
+    assert list(years) == ["2016", "2020"]  # only years with records, old seasons left out
+    assert years["2016"] == [0, 0, 2, 0, 0, 1, 0]  # May to November
+    assert years["2020"] == [0, 0, 3, 0, 0, 0, 0]
+    totals = [sum(col) for col in zip(*years.values())]
+    assert totals == [m["records"] for m in regions["SC-RS"]["months"]]
+    assert regions["AL-RN"]["years"] == {}
+
+
+def test_yearly_sightings_keep_the_newest_of_each_season_since_2015():
+    records = [rec(dt.date(2016, 7, d), -18.0, -39.0) for d in (1, 2, 3)] + \
+              [rec(dt.date(2020, 8, 1), -17.0, -39.1), rec(dt.date(2014, 8, 1), -18.0, -39.0),
+               Record("RJ-SP", dt.date(2021, 8, 1), "hw", "")]
+    out = yearly_sightings(records, n=2)
+    # Newest first, at most n per season: enough for the n newest of any year range.
+    assert out == [["2020-08-01", -17.0, -39.1, "BA-ES (Abrolhos)"],
+                   ["2016-07-03", -18.0, -39.0, "BA-ES (Abrolhos)"],
+                   ["2016-07-02", -18.0, -39.0, "BA-ES (Abrolhos)"]]

@@ -74,6 +74,24 @@ export const es: Dictionary = {
     osm: "© colaboradores de OpenStreetMap",
     generated: (date) => `Datos generados el ${date}.`,
   },
+  filters: {
+    title: "Filtros",
+    area: "Área",
+    areas: { brazil: "Brasil", "south-atlantic": "Atlántico Sur", world: "Mundo" },
+    period: "Período",
+    from: "Desde",
+    to: "Hasta",
+    periodHint: "Filtra los avistamientos y el calendario por región",
+    notFiltered: "Todas las temporadas: no sigue el período",
+    periodError: "No se pudieron cargar los avistamientos de este período; se muestran los más recientes.",
+    onlyInBrazil: "Solo en el área Brasil",
+    comingSoon: {
+      "south-atlantic":
+        "Próximamente aquí: conexiones, las mismas ballenas fotografiadas frente a Brasil y en la zona de alimentación de las islas Georgias del Sur y Sandwich del Sur, y esa zona de alimentación como una fila en el calendario por región.",
+      world:
+        "Próximamente aquí: la temporada de ocho zonas de reproducción lado a lado y rastreos satelitales de ballenas de otras poblaciones.",
+    },
+  },
   map: {
     title: "Mapa de avistamientos de ballenas jorobadas en la costa brasileña",
     zoomIn: "Acercar",

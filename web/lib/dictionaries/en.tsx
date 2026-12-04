@@ -75,6 +75,24 @@ export const en = {
     osm: "© OpenStreetMap contributors",
     generated: (date: string) => `Data generated ${date}.`,
   },
+  filters: {
+    title: "Filters",
+    area: "Area",
+    areas: { brazil: "Brazil", "south-atlantic": "South Atlantic", world: "World" },
+    period: "Period",
+    from: "From",
+    to: "To",
+    periodHint: "Filters sightings and the regional calendar",
+    notFiltered: "All seasons: does not follow the period",
+    periodError: "Sightings for this period could not load, so the latest are shown.",
+    onlyInBrazil: "Only in the Brazil area",
+    comingSoon: {
+      "south-atlantic":
+        "Coming here: connections, the same whales photographed off Brazil and in the South Georgia and South Sandwich feeding ground, and that feeding ground as a row in the regional calendar.",
+      world:
+        "Coming here: the season of eight breeding grounds side by side, and satellite tracks of whales from other populations.",
+    },
+  },
   map: {
     title: "Map of humpback whale sightings along the Brazilian coast",
     zoomIn: "Zoom in",

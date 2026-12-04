@@ -1,0 +1,67 @@
+// Pure helpers for the Period filter, shared by the server (default period) and the client (any period).
+
+/** A range of seasons, first and last year included. */
+export type Period = readonly [number, number];
+
+export type Sighting = { date: string; lat: number; lon: number; region: string };
+export type SightingPoint = Sighting & { ageDays: number };
+/** One row of sightings.json: [date, lat, lon, region]. */
+export type SightingRow = [string, number, number, string];
+
+const DAY_MS = 86_400_000;
+const toTime = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`);
+
+/** Each sighting's age in days relative to the newest one, plus the newest and oldest dates. */
+export function withAges(sightings: Sighting[]) {
+  const newestTime = Math.max(...sightings.map((s) => toTime(s.date)));
+  let maxAgeDays = 0;
+  let oldestDate = sightings[0]?.date ?? "";
+  const points: SightingPoint[] = sightings.map((s) => {
+    const ageDays = Math.round((newestTime - toTime(s.date)) / DAY_MS);
+    if (ageDays > maxAgeDays) {
+      maxAgeDays = ageDays;
+      oldestDate = s.date;
+    }
+    return { ...s, ageDays };
+  });
+  const newestDate = points.length ? new Date(newestTime).toISOString().slice(0, 10) : "";
+  return { sightings: points, maxAgeDays, newestDate, oldestDate };
+}
+
+/** The `limit` newest sightings in the period; `rows` are newest first (see web_export.yearly_sightings). */
+export function pickSightings(rows: SightingRow[], [from, to]: Period, limit: number): Sighting[] {
+  const out: Sighting[] = [];
+  for (const [date, lat, lon, region] of rows) {
+    const year = Number(date.slice(0, 4));
+    if (year < from || year > to) continue;
+    out.push({ date, lat, lon, region });
+    if (out.length === limit) break;
+  }
+  return out;
+}
+
+/** Per region, its May–November counts per season (from map.json `calendar.regions[].years`). */
+export type CalendarYears = { region: string; years: Record<string, number[]> }[];
+
+/** One row of the regional calendar: each region's months on its own scale. */
+export type CalendarRow = {
+  region: string;
+  records: number;
+  months: { label: string; records: number; share: number }[];
+};
+
+export function calendarRows(regions: CalendarYears, monthLabels: string[], [from, to]: Period): CalendarRow[] {
+  return regions.map(({ region, years }) => {
+    const counts = monthLabels.map(() => 0);
+    for (const [year, months] of Object.entries(years)) {
+      if (Number(year) < from || Number(year) > to) continue;
+      months.forEach((n, i) => (counts[i] += n));
+    }
+    const records = counts.reduce((a, b) => a + b, 0);
+    return {
+      region,
+      records,
+      months: counts.map((n, i) => ({ label: monthLabels[i], records: n, share: records ? n / records : 0 })),
+    };
+  });
+}
