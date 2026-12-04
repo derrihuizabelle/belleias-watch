@@ -57,6 +57,10 @@ export const es: Dictionary = {
     legend: "Proporción de los registros de cada región",
     caption: (south, records) =>
       `Cada fila usa la escala de su propia región: compara los meses dentro de una fila, no las filas entre sí. El sur (${south}) solo tiene ${records} registros, así que su fila es más irregular; sus dos picos, julio y octubre, encajan con ballenas que pasan hacia el norte y regresan al sur, aunque los avistamientos también reflejan dónde mira la gente, no solo dónde están las ballenas.`,
+    yearTitle: "El año en dos lugares",
+    feedingGround: "Zona de alimentación",
+    cycle:
+      "Cada fila usa su propia escala. Las jorobadas se alimentan alrededor de las islas Georgias del Sur y Sandwich del Sur en el verano austral, de octubre a marzo, y se reúnen frente a Brasil en invierno, de junio a octubre, para aparearse y criar. La fila de la zona de alimentación cuenta todos los avistamientos de jorobada allí, no solo los de ballenas vistas también frente a Brasil.",
   },
   connections: {
     title: "Conexiones",

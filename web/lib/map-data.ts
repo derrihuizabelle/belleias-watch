@@ -72,6 +72,8 @@ const data = raw as unknown as {
   source: string;
   latest: Sighting[];
   calendar: { first_season: number; regions: CalendarRegion[] };
+  /** The calendar over January to December: the coastal regions, then the feeding ground (South Atlantic Area). */
+  year_round: { region: string; years: Record<string, number[]> }[];
   /** The seasonal line, south to north: offshore coastal path cut between regional nodes. */
   seasonal_path: { from: string; to: string; records: number; coords: [number, number][] }[];
   seasonal: { first_season: number; months: MonthCentre[] };
@@ -199,6 +201,12 @@ export const seasons: Period = [
 export const getCalendarYears = (format: Formatters): { monthLabels: string[]; regions: CalendarYears } => ({
   monthLabels: data.calendar.regions[0].months.map((m) => format.month(m.month)),
   regions: data.calendar.regions.map((r) => ({ region: r.region, years: r.years })),
+});
+
+/** The year-round calendar for the South Atlantic Area; the feeding-ground row gets its translated name. */
+export const getYearRound = (format: Formatters, feedingGround: string): { monthLabels: string[]; regions: CalendarYears } => ({
+  monthLabels: Array.from({ length: 12 }, (_, i) => format.month(i + 1)),
+  regions: data.year_round.map((r) => ({ region: r.region === "Feeding ground" ? feedingGround : r.region, years: r.years })),
 });
 
 /** Counts for the connections card; `dates` lets the card follow the period on the client. */

@@ -58,6 +58,10 @@ export const en = {
     legend: "Share of each region’s records",
     caption: (south: string, records: string) =>
       `Each row uses its own region’s scale, so compare months within a row, not rows with each other. The south (${south}) has only ${records} records, so its row is noisier; its two peaks, July and October, fit whales passing north and returning south, though sightings also reflect where people look, not only where whales are.`,
+    yearTitle: "The Year in Two Places",
+    feedingGround: "Feeding ground",
+    cycle:
+      "Each row uses its own scale. Humpbacks feed around South Georgia and the South Sandwich Islands in the southern summer, October to March, and gather off Brazil in winter, June to October, to mate and calve. The feeding-ground row counts every humpback sighting there, not only whales also seen off Brazil.",
   },
   connections: {
     title: "Connections",

@@ -17,6 +17,8 @@ export function RegionCalendar({ rows, text, format, labelledBy }: Props) {
   // Shares are per region; the strongest cell of all sets full colour so peaks compare by eye.
   const maxShare = Math.max(...rows.flatMap((r) => r.months.map((m) => m.share)), Number.EPSILON);
   const months = rows[0]?.months.map((m) => m.label) ?? [];
+  // Twelve short names do not fit the panel; show the initial and keep the name for screen readers.
+  const initials = months.length > 7;
 
   return (
     <div className={styles.wrap}>
@@ -27,8 +29,15 @@ export function RegionCalendar({ rows, text, format, labelledBy }: Props) {
               <span className={styles.srOnly}>{text.region}</span>
             </th>
             {months.map((label) => (
-              <th key={label} scope="col" className={styles.month}>
-                {label}
+              <th key={label} scope="col" className={styles.month} title={initials ? label : undefined}>
+                {initials ? (
+                  <>
+                    <span aria-hidden="true">{label.charAt(0).toLocaleUpperCase()}</span>
+                    <span className={styles.srOnly}>{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </th>
             ))}
           </tr>

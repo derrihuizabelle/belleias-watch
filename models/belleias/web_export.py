@@ -10,6 +10,8 @@ Two layers, both from the cleaned GBIF humpback records (occurrences.py):
   * seasonal: where sightings concentrate in each month of the season, from
     recent seasons. This is the *observed* seasonal shift along the coast, not
     a route prediction: the data are scattered sightings, not tracked whales.
+  * year_round: the calendar over all twelve months, the coastal regions plus
+    the feeding ground, so the South Atlantic view shows the whole yearly cycle.
   * connections: the same Individual (Happywhale photo-ID) seen off Brazil and
     in the South Georgia / South Sandwich feeding ground, fetched from GBIF.
 
@@ -26,7 +28,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from belleias.occurrences import DATA_DIR, feeding_records, fetch_feeding, load
+from belleias.occurrences import DATA_DIR, feeding_records, fetch_feeding, in_feeding_ground, load
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 # Fetched by the page only when the visitor picks a period, so the first load stays small.
@@ -147,6 +149,31 @@ def calendar(records):
     return out
 
 
+FEEDING_GROUND = "Feeding ground"
+
+
+def year_round(brazil, feeding):
+    """The calendar over January to December: each coastal region north to south,
+    then the feeding-ground box, with shares of the row's records and the same
+    counts per season since FIRST_SEASON, so the page can filter by period."""
+    by_year = defaultdict(lambda: [0] * 12)
+    rows = [(map_region(r), r) for r in brazil] + \
+           [(FEEDING_GROUND if in_feeding_ground(r.lat, r.lon) else None, r) for r in feeding]
+    for row, r in rows:
+        if row and r.date.year >= FIRST_SEASON:
+            by_year[(row, r.date.year)][r.date.month - 1] += 1
+    out = []
+    for row in [name for _, name in MAP_REGIONS] + [FEEDING_GROUND]:
+        years = {str(y): by_year[(reg, y)] for reg, y in sorted(by_year) if reg == row}
+        counts = [sum(c) for c in zip(*years.values())] or [0] * 12
+        total = sum(counts)
+        out.append({"region": row, "records": total,
+                    "months": [{"month": m, "records": n, "share": round(n / total, 3) if total else 0.0}
+                               for m, n in enumerate(counts, 1)],
+                    "years": years})
+    return out
+
+
 def snap(path, lat, lon):
     """Index of the path vertex nearest to (lat, lon), with longitude scaled by latitude."""
     k = math.cos(math.radians(lat))
@@ -211,17 +238,19 @@ def read_prediction(name):
 
 def main():
     records, _ = load("humpback")
+    feeding = feeding_records(fetch_feeding())
     regions = calendar(records)
     data = {
         "generated": dt.date.today().isoformat(),
         "source": "GBIF occurrence records (CC BY 4.0): Happywhale, ICMBio (SISBio), iNaturalist and others",
         "latest": latest(records),
         "calendar": {"first_season": FIRST_SEASON, "regions": regions},
+        "year_round": year_round(records, feeding),
         "seasonal_path": seasonal_path(regions, json.loads(COAST_PATH.read_text())),
         "seasonal": {"first_season": FIRST_SEASON, "months": seasonal(records)},
         "season_dates": read_prediction("season_dates.json"),
         "population": read_prediction("population.json"),
-        "connections": connections(records, feeding_records(fetch_feeding())),
+        "connections": connections(records, feeding),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))

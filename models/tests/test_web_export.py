@@ -129,3 +129,21 @@ def test_no_match_no_connection_and_only_exact_photo_ids_count():
     assert out["lines"] == []
     # Photo-identified Individuals per place: Happywhale ids only, each counted once.
     assert out["individuals"] == {"brazil": 2, "feeding_ground": 2}
+
+
+def test_year_round_adds_the_feeding_ground_row_with_twelve_months():
+    from belleias.web_export import year_round
+    seen_brazil = [brazil("", dt.date(2020, 8, 1))] * 3 + [brazil("", dt.date(2021, 1, 1))]
+    seen_feeding = [feeding("", dt.date(2020, 1, 10))] * 3 + [feeding("", dt.date(2020, 12, 5))] + \
+                   [feeding("", dt.date(2010, 1, 10))] * 9 + \
+                   [feeding("", dt.date(2020, 1, 10), lat=-49.9)]  # outside the box
+    rows = year_round(seen_brazil, seen_feeding)
+    assert [r["region"] for r in rows] == ["AL-RN", "SE-BA", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS", "Feeding ground"]
+    fg = rows[-1]
+    assert [m["month"] for m in fg["months"]] == list(range(1, 13))
+    assert fg["records"] == 4  # old season and the record outside the box are left out
+    assert {m["month"]: m["share"] for m in fg["months"]}[1] == 0.75
+    assert fg["years"] == {"2020": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]}
+    abrolhos = rows[2]
+    assert abrolhos["years"]["2021"][0] == 1 and abrolhos["records"] == 4  # off-season months count too
+    assert sum(m["share"] for m in abrolhos["months"]) == 1.0

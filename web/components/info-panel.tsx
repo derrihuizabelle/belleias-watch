@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import { connections, forecast, getCalendarYears, getSeasonalSpread, meta, population, seasons, southRegion } from "@/lib/map-data";
+import { connections, forecast, getCalendarYears, getSeasonalSpread, getYearRound, meta, population, seasons, southRegion } from "@/lib/map-data";
 import { AreaOnly, PeriodCount, PeriodNote } from "./filters";
 import { LanguageSwitcher } from "./language-switcher";
 import { PeriodCalendar } from "./period-calendar";
@@ -16,6 +16,7 @@ export function InfoPanel({ locale, dict, format }: Props) {
   const target = population.target.median ?? population.target.point ?? 0;
   const contributors = meta.contributors.replace(/ and others$/, ` ${dict.credits.andOthers}`);
   const calendar = getCalendarYears(format);
+  const yearRound = getYearRound(format, dict.calendar.feedingGround);
 
   return (
     <aside className={styles.panel} aria-labelledby="panel-title">
@@ -163,6 +164,21 @@ export function InfoPanel({ locale, dict, format }: Props) {
           </dl>
           <p className={styles.note}>{dict.connections.individualsNote}</p>
           <p className={styles.note}>{dict.connections.note}</p>
+        </section>
+
+        <section className={styles.card} aria-labelledby="year-title">
+          <h2 id="year-title" className={styles.cardTitle}>
+            {dict.calendar.yearTitle}
+          </h2>
+          <PeriodCalendar
+            locale={locale}
+            monthLabels={yearRound.monthLabels}
+            regions={yearRound.regions}
+            seasons={seasons}
+            labelledBy="year-title"
+          >
+            {dict.calendar.cycle}
+          </PeriodCalendar>
         </section>
       </AreaOnly>
 

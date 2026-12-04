@@ -57,6 +57,10 @@ export const pt: Dictionary = {
     legend: "Parcela dos registros de cada região",
     caption: (south, records) =>
       `Cada linha usa a escala da própria região: compare os meses dentro de uma linha, não as linhas entre si. O sul (${south}) tem só ${records} registros, então sua linha oscila mais; os dois picos, julho e outubro, combinam com baleias subindo para o norte e voltando para o sul, mas os avistamentos também refletem onde as pessoas observam, não só onde as baleias estão.`,
+    yearTitle: "O ano em dois lugares",
+    feedingGround: "Área de alimentação",
+    cycle:
+      "Cada linha usa a própria escala. As jubartes se alimentam em torno das ilhas Geórgia do Sul e Sandwich do Sul no verão austral, de outubro a março, e se reúnem no litoral brasileiro no inverno, de junho a outubro, para acasalar e ter filhotes. A linha da área de alimentação conta todos os avistamentos de jubarte ali, não só os de baleias também vistas no litoral brasileiro.",
   },
   connections: {
     title: "Conexões",
