@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 
 from belleias.occurrences import Record
-from belleias.web_export import calendar, latest, seasonal, seasonal_path, yearly_sightings
+from belleias.web_export import calendar, latest, seasonal, seasonal_path, tracks, yearly_sightings
 
 
 def rec(date, lat, lon):
@@ -169,3 +169,28 @@ def test_breeding_grounds_shares_sum_to_one_per_ground():
     brazil = grounds[0]
     south, north, west, east = BREEDING_GROUNDS[0]["box"]
     assert brazil["lat"] == (south + north) / 2 and brazil["lon"] == (west + east) / 2
+
+
+def obis(individual, date, lat, lon, locality="Eden, New South Wales"):
+    return {"eventRemarks": f"individual_id= {individual} |data_contact= x", "locality": locality,
+            "eventDate": date, "decimalLatitude": lat, "decimalLongitude": lon}
+
+
+def test_tracks_keep_one_position_per_day_with_first_and_last_and_metadata():
+    rows = [obis("a", "2008-11-02T09:00:00", -38.0, 150.0), obis("a", "2008-11-01T09:00:00", -37.0, 149.0),
+            obis("a", "2008-11-01T18:00:00", -37.5, 149.5), obis("a", "2009-01-03T01:00:00", -60.0, 155.0),
+            obis("a", "2009-01-03T20:00:00", -61.0, 156.0),
+            obis("b", "2010-02-01T00:00:00", -64.0, -62.0, "Antarctic Peninsula")]
+    out = {t["site"]: t for t in tracks(rows)}
+    eden = out["Eden, New South Wales"]
+    # first of each day, in time order, plus the very last position
+    assert eden["coords"] == [[149.0, -37.0], [150.0, -38.0], [155.0, -60.0], [156.0, -61.0]]
+    assert eden["years"] == [2008, 2009]
+    assert out["Antarctic Peninsula"] == {"site": "Antarctic Peninsula", "years": [2010, 2010],
+                                          "coords": [[-62.0, -64.0]]}
+
+
+def test_tracks_crossing_the_antimeridian_stay_continuous():
+    rows = [obis("a", "2008-01-01T00:00:00", -40.0, 179.0), obis("a", "2008-01-02T00:00:00", -41.0, -179.0)]
+    (track,) = tracks(rows)
+    assert track["coords"] == [[179.0, -40.0], [181.0, -41.0]]

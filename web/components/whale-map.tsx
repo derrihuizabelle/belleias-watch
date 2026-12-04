@@ -16,7 +16,7 @@ import { AREAS, useArea, usePeriod, type Area } from "@/lib/filters";
 import { getFormatters } from "@/lib/format";
 import { localeTags, type Locale } from "@/lib/i18n";
 import type { MapLayers } from "@/lib/map-data";
-import { inPeriod, pickSightings, withAges, type Connection, type Period, type SightingRow } from "@/lib/period";
+import { inPeriod, pickSightings, withAges, type Connection, type Period, type SightingRow, type Track } from "@/lib/period";
 import { getResolvedTheme, useResolvedTheme, type Theme } from "@/lib/theme";
 import { AreaFilter, PeriodFilter } from "./filters";
 import styles from "./whale-map.module.css";
@@ -35,6 +35,7 @@ const LAYER_GROUPS = {
   connections: ["connections", "connections-hit"],
   // No toggle: the breeding grounds are what the World Area is about (the panel charts their season).
   breeding: ["breeding-grounds", "breeding-labels"],
+  tracks: ["tracks", "tracks-hit"],
 } as const;
 type LayerGroup = keyof typeof LAYER_GROUPS;
 type Visibility = Record<LayerGroup, boolean>;
@@ -46,6 +47,7 @@ const LAYER_AREAS: Record<LayerGroup, readonly Area[]> = {
   seasonal: ["brazil"],
   connections: ["south-atlantic"],
   breeding: ["world"],
+  tracks: ["world"],
 };
 
 /** What the map shows: the visitor's toggles, minus the groups the Area does not offer. */
@@ -77,19 +79,25 @@ const fitPadding = (area: Area, mapWidth: number) =>
 /** The sightings layer's data: the server's latest, or the latest of the chosen period. */
 type LatestSightings = Pick<MapLayers, "sightings" | "maxAgeDays" | "newestLabel" | "oldestLabel">;
 
-// sightings.json (see web_export.yearly_sightings), fetched once, when the visitor first narrows the period.
-let yearlyRows: Promise<SightingRow[]> | undefined;
-function loadYearlyRows() {
-  yearlyRows ??= fetch(`${BASE_PATH}/data/sightings.json`)
-    .then((response) => {
-      if (!response.ok) throw new Error(`sightings.json: HTTP ${response.status}`);
-      return response.json() as Promise<SightingRow[]>;
-    })
-    .catch((error: unknown) => {
-      yearlyRows = undefined; // let a later period change retry
-      throw error;
-    });
-  return yearlyRows;
+// Static files next to map.json, each fetched once, when first needed: sightings.json (see
+// web_export.yearly_sightings) when the visitor narrows the period, tracks.json in the World Area.
+const loaded = new Map<string, Promise<unknown>>();
+function loadData<T>(file: string): Promise<T> {
+  if (!loaded.has(file)) {
+    loaded.set(
+      file,
+      fetch(`${BASE_PATH}/data/${file}`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+          return response.json();
+        })
+        .catch((error: unknown) => {
+          loaded.delete(file); // let a later change retry
+          throw error;
+        }),
+    );
+  }
+  return loaded.get(file) as Promise<T>;
 }
 
 /** Colours per basemap: newest sightings stand out most against each background. */
@@ -104,6 +112,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     markerFill: "#fff",
     halo: "#fff",
     connection: "#be185d",
+    track: "#52525b",
   },
   dark: {
     new: "#e3f1ff",
@@ -115,6 +124,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     markerFill: "#1b1b1d",
     halo: "#0c0c0c",
     connection: "#f472b6",
+    track: "#a1a1aa",
   },
 };
 
@@ -155,10 +165,27 @@ function connectionsData(lines: Connection[]) {
   };
 }
 
-function overlaySources(layers: MapLayers, latest: LatestSightings, links: Connection[]): Record<string, SourceSpecification> {
+function tracksData(tracks: Track[]) {
+  return {
+    type: "FeatureCollection" as const,
+    features: tracks.map((t) => ({
+      type: "Feature" as const,
+      geometry: { type: "LineString" as const, coordinates: t.coords },
+      properties: { site: t.site, from: t.years[0], to: t.years[1] },
+    })),
+  };
+}
+
+function overlaySources(
+  layers: MapLayers,
+  latest: LatestSightings,
+  links: Connection[],
+  tracks: Track[],
+): Record<string, SourceSpecification> {
   return {
     sightings: { type: "geojson", data: sightingsData(latest) },
     connections: { type: "geojson", data: connectionsData(links) },
+    tracks: { type: "geojson", data: tracksData(tracks) },
     "breeding-grounds": {
       type: "geojson",
       data: {
@@ -205,6 +232,20 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
     high,
   ];
   return [
+    {
+      id: "tracks",
+      type: "line",
+      source: "tracks",
+      layout: { visibility: vis("tracks"), "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": c.track, "line-width": 1.25, "line-opacity": 0.75 },
+    },
+    {
+      id: "tracks-hit",
+      type: "line",
+      source: "tracks",
+      layout: { visibility: vis("tracks") },
+      paint: { "line-color": c.track, "line-width": 10, "line-opacity": 0 },
+    },
     {
       id: "connections",
       type: "line",
@@ -365,7 +406,13 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   const { map: text, filters: filtersText } = clientDictionaries[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true, connections: true, breeding: true });
+  const [visible, setVisible] = useState<Visibility>({
+    latest: true,
+    seasonal: true,
+    connections: true,
+    breeding: true,
+    tracks: true,
+  });
   // Read at load time so a toggle flipped before the map is ready still applies.
   const visibleRef = useRef(visible);
   const area = useArea();
@@ -386,7 +433,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   useEffect(() => {
     if (!period || rows) return;
     let cancelled = false;
-    loadYearlyRows().then(
+    loadData<SightingRow[]>("sightings.json").then(
       (loaded) => {
         if (!cancelled) setRows(loaded);
       },
@@ -417,6 +464,28 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
     [period, layers],
   );
   const linksRef = useRef(links);
+
+  // The Tracks load once, the first time the visitor opens the World Area.
+  const [trackLines, setTrackLines] = useState<Track[]>([]);
+  const [tracksFailed, setTracksFailed] = useState(false);
+  const trackLinesRef = useRef(trackLines);
+  const wantTracks = area === "world";
+  useEffect(() => {
+    if (!wantTracks) return;
+    let cancelled = false;
+    loadData<Track[]>("tracks.json").then(
+      (loadedTracks) => {
+        if (!cancelled) setTrackLines(loadedTracks);
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (!cancelled) setTracksFailed(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [wantTracks]);
 
   useEffect(() => {
     let cancelled = false;
@@ -453,7 +522,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
         if (!map) return;
         // A theme switch before "load" already added the overlay through setStyle.
         if (!map.getSource("sightings")) {
-          for (const [id, source] of Object.entries(overlaySources(layers, latestRef.current, linksRef.current))) map.addSource(id, source);
+          for (const [id, source] of Object.entries(overlaySources(layers, latestRef.current, linksRef.current, trackLinesRef.current))) map.addSource(id, source);
           const shown = shownGroups(visibleRef.current, areaRef.current);
           for (const layer of overlayLayers(layers, mapThemeRef.current ?? initialTheme, shown)) map.addLayer(layer);
         }
@@ -466,6 +535,15 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
         const showPopup = (e: MapLayerMouseEvent) => {
           const feature = e.features?.[0];
           if (!feature || !map) return;
+          if (feature.geometry.type === "LineString" && "site" in feature.properties) {
+            // A Track: its tagging site and years, where the pointer is.
+            const t = feature.properties as { site: string; from: number; to: number };
+            popup
+              .setLngLat(e.lngLat)
+              .setDOMContent(popupContent(t.site, text.trackYears(t.from === t.to ? `${t.from}` : `${t.from}–${t.to}`)))
+              .addTo(map);
+            return;
+          }
           if (feature.geometry.type === "LineString") {
             // A connection: the Individual's two sightings, shown where the pointer is.
             const c = feature.properties as { individual: string; brazilDate: string; place: string; feedingDate: string };
@@ -496,7 +574,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
             .addTo(map);
         };
         // Layer-bound listeners live on the map, so they survive basemap swaps.
-        for (const layer of ["sightings", "centre-markers", "connections-hit", "breeding-grounds"]) {
+        for (const layer of ["sightings", "centre-markers", "connections-hit", "breeding-grounds", "tracks-hit"]) {
           map.on("mousemove", layer, (e) => {
             map!.getCanvas().style.cursor = "pointer";
             showPopup(e);
@@ -530,7 +608,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
     map.setStyle(STYLE_URL[theme], {
       transformStyle: (_previous, next) => ({
         ...next,
-        sources: { ...next.sources, ...overlaySources(layers, latestRef.current, linksRef.current) },
+        sources: { ...next.sources, ...overlaySources(layers, latestRef.current, linksRef.current, trackLinesRef.current) },
         layers: [...next.layers, ...overlayLayers(layers, theme, shownGroups(visibleRef.current, areaRef.current))],
       }),
     });
@@ -546,6 +624,11 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
     linksRef.current = links;
     (mapRef.current?.getSource("connections") as GeoJSONSource | undefined)?.setData(connectionsData(links));
   }, [links]);
+
+  useEffect(() => {
+    trackLinesRef.current = trackLines;
+    (mapRef.current?.getSource("tracks") as GeoJSONSource | undefined)?.setData(tracksData(trackLines));
+  }, [trackLines]);
 
   // A new Area fits the map to it and hides the layers it does not offer.
   useEffect(() => {
@@ -635,6 +718,19 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
             <div className={styles.legend}>
               <span className={styles.connectionSwatch} aria-hidden="true" />
               <span>{text.connectionsLegend}</span>
+            </div>
+          </LayerToggle>
+          <LayerToggle
+            label={text.tracks}
+            hint={text.tracksHint(format.whole(layers.tracks.count), layers.tracks.years.join("–"))}
+            checked={shown.tracks}
+            unavailable={unavailable("tracks")}
+            note={tracksFailed ? text.tracksError : period ? filtersText.notFiltered : undefined}
+            onChange={(on) => toggle("tracks", on)}
+          >
+            <div className={styles.legend}>
+              <span className={styles.trackSwatch} aria-hidden="true" />
+              <span>{text.tracksLegend}</span>
             </div>
           </LayerToggle>
         </fieldset>

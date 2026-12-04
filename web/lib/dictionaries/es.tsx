@@ -104,6 +104,19 @@ export const es: Dictionary = {
     ),
     note: "Los conteos son avistamientos de GBIF por mes dentro de un rectángulo alrededor de cada zona de reproducción, así que también reflejan dónde mira la gente, no solo dónde están las ballenas.",
   },
+  tracks: {
+    title: "Rastreos satelitales",
+    sub: "Otras poblaciones: de la Península Antártica al Pacífico, Australia y Oceanía",
+    count: "Ballenas marcadas",
+    years: "Años",
+    note: (
+      <>
+        Cada línea es el rastreo satelital de una ballena marcada, una posición por día.{" "}
+        <strong>Estas ballenas pertenecen a otras poblaciones, no son las vistas frente a Brasil.</strong> Existen
+        rastreos de ballenas marcadas frente a Brasil, pero no están disponibles de forma abierta.
+      </>
+    ),
+  },
   credits: {
     sightings: (gbif, license): ReactNode => (
       <>
@@ -120,6 +133,12 @@ export const es: Dictionary = {
       <>
         Zonas de reproducción: conteos mensuales de datos de presencia de {gbif}, cada uno bajo la licencia de quien lo
         publicó (CC0, CC BY 4.0 o CC BY-NC 4.0).
+      </>
+    ),
+    tracks: (raatd, license): ReactNode => (
+      <>
+        Rastreos: {raatd}, {license}. Ropert-Coudert Y et al. (2024). The Retrospective Analysis of Antarctic
+        Tracking (Standardised) Data from the Scientific Committee on Antarctic Research. Versión 1.5. SCAR - AntOBIS.
       </>
     ),
     andOthers: "y otros",
@@ -142,10 +161,6 @@ export const es: Dictionary = {
     notFiltered: "Todas las temporadas: no sigue el período",
     periodError: "No se pudieron cargar los avistamientos de este período; se muestran los más recientes.",
     onlyIn: { brazil: "Solo en el área Brasil", "south-atlantic": "Solo en el área Atlántico Sur", world: "Solo en el área Mundo" },
-    comingSoon: {
-      world:
-        "Próximamente aquí: rastreos satelitales de ballenas de otras poblaciones.",
-    },
   },
   map: {
     title: "Mapa de avistamientos de ballenas jorobadas en la costa brasileña",
@@ -169,5 +184,10 @@ export const es: Dictionary = {
     individual: (id) => `Individuo ${id}`,
     offBrazil: (date, place) => `Frente a Brasil: ${date}, ${place}`,
     inFeedingGround: (date) => `Zona de alimentación: ${date}`,
+    tracks: "Rastreos satelitales",
+    tracksHint: (count, years) => `${count} ballenas marcadas, ${years}`,
+    tracksLegend: "Otras poblaciones, no las ballenas vistas frente a Brasil",
+    tracksError: "No se pudieron cargar los rastreos. Recarga para intentarlo de nuevo.",
+    trackYears: (years) => `Rastreo satelital, ${years}`,
   },
 };

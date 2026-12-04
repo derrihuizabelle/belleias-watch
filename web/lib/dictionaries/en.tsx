@@ -105,6 +105,19 @@ export const en = {
     ),
     note: "Counts are GBIF sightings per month inside a box around each breeding ground, so they also reflect where people look, not only where whales are.",
   },
+  tracks: {
+    title: "Satellite Tracks",
+    sub: "Other populations: from the Antarctic Peninsula to the Pacific, Australia and Oceania",
+    count: "Tagged whales",
+    years: "Years",
+    note: (
+      <>
+        Each line is the satellite Track of one tagged whale, one position per day.{" "}
+        <strong>These whales belong to other populations, not the whales seen off Brazil.</strong> Tracks of whales
+        tagged off Brazil exist but are not openly available.
+      </>
+    ),
+  },
   credits: {
     sightings: (gbif: ReactNode, license: ReactNode): ReactNode => (
       <>
@@ -121,6 +134,12 @@ export const en = {
       <>
         Breeding grounds: monthly counts of {gbif} occurrence data, each under its publisher’s licence (CC0, CC BY 4.0
         or CC BY-NC 4.0).
+      </>
+    ),
+    tracks: (raatd: ReactNode, license: ReactNode): ReactNode => (
+      <>
+        Tracks: {raatd}, {license}. Ropert-Coudert Y et al. (2024). The Retrospective Analysis of Antarctic Tracking
+        (Standardised) Data from the Scientific Committee on Antarctic Research. Version 1.5. SCAR - AntOBIS.
       </>
     ),
     andOthers: "and others",
@@ -143,10 +162,6 @@ export const en = {
     notFiltered: "All seasons: does not follow the period",
     periodError: "Sightings for this period could not load, so the latest are shown.",
     onlyIn: { brazil: "Only in the Brazil area", "south-atlantic": "Only in the South Atlantic area", world: "Only in the World area" },
-    comingSoon: {
-      world:
-        "Coming here: satellite tracks of whales from other populations.",
-    },
   },
   map: {
     title: "Map of humpback whale sightings along the Brazilian coast",
@@ -170,6 +185,11 @@ export const en = {
     individual: (id: string) => `Individual ${id}`,
     offBrazil: (date: string, place: string) => `Off Brazil: ${date}, ${place}`,
     inFeedingGround: (date: string) => `Feeding ground: ${date}`,
+    tracks: "Satellite Tracks",
+    tracksHint: (count: string, years: string) => `${count} tagged whales, ${years}`,
+    tracksLegend: "Other populations, not the whales seen off Brazil",
+    tracksError: "The tracks could not load. Reload to try again.",
+    trackYears: (years: string) => `Satellite Track, ${years}`,
   },
 };
 

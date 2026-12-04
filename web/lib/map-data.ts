@@ -1,5 +1,6 @@
 import "server-only";
 import raw from "@/public/data/map.json";
+import trackList from "@/public/data/tracks.json";
 import type { Dictionary } from "./dictionaries";
 import type { Formatters } from "./format";
 import {
@@ -10,6 +11,7 @@ import {
   type Period,
   type Sighting,
   type SightingPoint,
+  type Track,
 } from "./period";
 
 // map.json is produced by models/belleias/web_export.py and read at build time.
@@ -64,6 +66,8 @@ export type MapLayers = {
   connections: Connection[];
   /** World Area: one marker per breeding ground, labelled with its name; `recordsText` shows on hover. */
   breedingGrounds: CentreMarker[];
+  /** World Area: how many Tracks and their first and last year; the lines load from tracks.json on the client. */
+  tracks: { count: number; years: [number, number] };
 };
 
 /** Language-neutral layers, computed once; labels are added per locale by `getMapLayers`. */
@@ -115,6 +119,13 @@ const data = raw as unknown as {
   };
 };
 
+const trackYears = (trackList as Track[]).flatMap((t) => t.years);
+/** The Tracks card and toggle: count and years span. Tracks do not follow the Period. */
+export const tracks = {
+  count: trackList.length,
+  years: [Math.min(...trackYears), Math.max(...trackYears)] as [number, number],
+};
+
 function buildMapLayers(): RawMapLayers {
   const { sightings, maxAgeDays, newestDate, oldestDate } = withAges(data.latest);
 
@@ -157,6 +168,7 @@ function buildMapLayers(): RawMapLayers {
       [east, north],
     ],
     connections: data.connections.lines,
+    tracks,
   };
 }
 

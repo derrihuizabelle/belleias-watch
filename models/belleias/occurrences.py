@@ -166,3 +166,34 @@ def fetch_breeding_months(path=BREEDING_RAW):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(cached))
     return cached
+
+
+# Satellite tracks of other populations: the SCAR RAATD humpback records (CC BY 4.0)
+# from the OBIS API, paged by record id, cached like the GBIF downloads.
+RAATD_DATASET = "48cb8624-a221-47ed-9a6d-b99b0bb394e0"
+TRACKS_RAW = RAW_DIR / "obis_raatd_humpback.json"
+OBIS_SEARCH = "https://api.obis.org/v3/occurrence"
+TRACK_FIELDS = ["id", "eventRemarks", "locality", "eventDate", "decimalLatitude", "decimalLongitude"]
+
+
+def fetch_tracks(path=TRACKS_RAW):
+    """RAATD humpback positions (~57,600), downloaded once and then read from `path`."""
+    if path.exists():
+        return json.loads(path.read_text())
+    rows, after = [], None
+    while True:
+        params = {"datasetid": RAATD_DATASET, "scientificname": "Megaptera novaeangliae", "size": 5000,
+                  "fields": ",".join(TRACK_FIELDS)}
+        if after:
+            params["after"] = after
+        request = urllib.request.Request(f"{OBIS_SEARCH}?{urllib.parse.urlencode(params)}",
+                                         headers={"User-Agent": "belleias-watch-export"})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            page = json.load(response)["results"]
+        if not page:
+            break
+        rows += [{k: r.get(k) for k in TRACK_FIELDS} for r in page]
+        after = page[-1]["id"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows))
+    return rows

@@ -16,6 +16,8 @@ Two layers, both from the cleaned GBIF humpback records (occurrences.py):
     in the South Georgia / South Sandwich feeding ground, fetched from GBIF.
   * breeding_grounds: each month's share of sightings since 2015 in eight
     breeding grounds around the world, from GBIF month facets, for the World Area.
+  * tracks (tracks.json): satellite tracks of other populations from SCAR RAATD
+    (OBIS), one position per day, for the World Area.
 
 The forecast and population outputs are copied in if they exist, so the page
 can show them next to the map. Run after the models:
@@ -31,12 +33,15 @@ from collections import defaultdict
 from pathlib import Path
 
 from belleias.occurrences import (
-    BREEDING_GROUNDS, DATA_DIR, feeding_records, fetch_breeding_months, fetch_feeding, in_feeding_ground, load,
+    BREEDING_GROUNDS, DATA_DIR, feeding_records, fetch_breeding_months, fetch_feeding, fetch_tracks, in_feeding_ground,
+    load,
 )
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 # Fetched by the page only when the visitor picks a period, so the first load stays small.
 YEARLY_OUT = OUT.with_name("sightings.json")
+# Fetched by the page only in the World Area.
+TRACKS_OUT = OUT.with_name("tracks.json")
 LATEST = 300                     # sightings shown as points
 FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
 SEASON_MONTHS = range(6, 12)     # June to November
@@ -251,6 +256,37 @@ def breeding_grounds(counts):
     return out
 
 
+def tracks(rows):
+    """One track per tagged Individual (RAATD `eventRemarks` "individual_id= X |..."):
+    its first position of each day in time order plus its very last one, as
+    [lon, lat] with longitudes unwrapped so a track crossing 180° stays one line,
+    and its tagging site and first/last year."""
+    by_individual = defaultdict(list)
+    for row in rows:
+        individual = row["eventRemarks"].split("|")[0].removeprefix("individual_id=").strip()
+        by_individual[individual].append(row)
+    out = []
+    for individual in sorted(by_individual):
+        points = sorted(by_individual[individual], key=lambda r: r["eventDate"])
+        days = {}
+        for r in points:
+            days.setdefault(r["eventDate"][:10], r)
+        kept = list(days.values())
+        if kept[-1] is not points[-1]:
+            kept.append(points[-1])
+        coords, previous = [], None
+        for r in kept:
+            lon = r["decimalLongitude"]
+            if previous is not None:
+                lon += 360 * round((previous - lon) / 360)
+            coords.append([round(lon, 2), round(r["decimalLatitude"], 2)])
+            previous = lon
+        out.append({"site": points[0]["locality"], "years": [int(points[0]["eventDate"][:4]),
+                                                            int(points[-1]["eventDate"][:4])],
+                    "coords": coords})
+    return out
+
+
 def read_prediction(name):
     path = DATA_DIR / "predictions" / name
     return json.loads(path.read_text()) if path.exists() else None
@@ -276,8 +312,10 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))
     YEARLY_OUT.write_text(json.dumps(yearly_sightings(records), ensure_ascii=False, separators=(",", ":")))
+    track_list = tracks(fetch_tracks())
+    TRACKS_OUT.write_text(json.dumps(track_list, ensure_ascii=False, separators=(",", ":")))
     print(f"wrote {OUT} ({len(data['latest'])} sightings, {len(data['seasonal']['months'])} months, "
-          f"{len(data['connections']['lines'])} connections)")
+          f"{len(data['connections']['lines'])} connections, {len(track_list)} tracks)")
 
 
 if __name__ == "__main__":

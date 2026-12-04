@@ -103,6 +103,19 @@ export const pt: Dictionary = {
     ),
     note: "As contagens são avistamentos do GBIF por mês dentro de um retângulo em volta de cada área de reprodução, então também refletem onde as pessoas procuram, não só onde as baleias estão.",
   },
+  tracks: {
+    title: "Rastreamentos por satélite",
+    sub: "Outras populações: da Península Antártica ao Pacífico, à Austrália e à Oceania",
+    count: "Baleias marcadas",
+    years: "Anos",
+    note: (
+      <>
+        Cada linha é o rastreamento por satélite de uma baleia marcada, uma posição por dia.{" "}
+        <strong>Essas baleias são de outras populações, não as vistas no litoral brasileiro.</strong> Rastreamentos
+        de baleias marcadas no litoral brasileiro existem, mas não estão abertos ao público.
+      </>
+    ),
+  },
   credits: {
     sightings: (gbif, license): ReactNode => (
       <>
@@ -119,6 +132,12 @@ export const pt: Dictionary = {
       <>
         Áreas de reprodução: contagens mensais de dados de ocorrência do {gbif}, cada uma sob a licença de quem publicou
         (CC0, CC BY 4.0 ou CC BY-NC 4.0).
+      </>
+    ),
+    tracks: (raatd, license): ReactNode => (
+      <>
+        Rastreamentos: {raatd}, {license}. Ropert-Coudert Y et al. (2024). The Retrospective Analysis of Antarctic
+        Tracking (Standardised) Data from the Scientific Committee on Antarctic Research. Versão 1.5. SCAR - AntOBIS.
       </>
     ),
     andOthers: "e outros",
@@ -141,10 +160,6 @@ export const pt: Dictionary = {
     notFiltered: "Todas as temporadas: não segue o período",
     periodError: "Não foi possível carregar os avistamentos deste período; aparecem os mais recentes.",
     onlyIn: { brazil: "Só na área Brasil", "south-atlantic": "Só na área Atlântico Sul", world: "Só na área Mundo" },
-    comingSoon: {
-      world:
-        "Em breve aqui: rastreamentos por satélite de baleias de outras populações.",
-    },
   },
   map: {
     title: "Mapa de avistamentos de baleias-jubarte no litoral brasileiro",
@@ -168,5 +183,10 @@ export const pt: Dictionary = {
     individual: (id) => `Indivíduo ${id}`,
     offBrazil: (date, place) => `Litoral brasileiro: ${date}, ${place}`,
     inFeedingGround: (date) => `Área de alimentação: ${date}`,
+    tracks: "Rastreamentos por satélite",
+    tracksHint: (count, years) => `${count} baleias marcadas, ${years}`,
+    tracksLegend: "Outras populações, não as baleias vistas no litoral brasileiro",
+    tracksError: "Não foi possível carregar os rastreamentos. Recarregue para tentar de novo.",
+    trackYears: (years) => `Rastreamento por satélite, ${years}`,
   },
 };

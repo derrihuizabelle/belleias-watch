@@ -73,6 +73,9 @@ export type Connection = {
   feeding: { date: string; lat: number; lon: number };
 };
 
+/** One tagged whale's satellite Track (tracks.json, see web_export.tracks): [lon, lat] once a day. */
+export type Track = { site: string; years: [number, number]; coords: [number, number][] };
+
 /** A connection follows the period when either of its two sightings falls in it. */
 export const inPeriod = (dates: readonly string[], [from, to]: Period) =>
   dates.some((date) => Number(date.slice(0, 4)) >= from && Number(date.slice(0, 4)) <= to);

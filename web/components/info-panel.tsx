@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import { connections, forecast, getBreedingGrounds, getCalendarYears, getSeasonalSpread, getYearRound, meta, population, seasons, southRegion } from "@/lib/map-data";
+import { connections, forecast, getBreedingGrounds, getCalendarYears, getSeasonalSpread, getYearRound, meta, population, seasons, southRegion, tracks } from "@/lib/map-data";
 import { AreaOnly, PeriodCount, PeriodNote } from "./filters";
 import { LanguageSwitcher } from "./language-switcher";
 import { PeriodCalendar } from "./period-calendar";
@@ -201,11 +201,27 @@ export function InfoPanel({ locale, dict, format }: Props) {
           <p className={styles.note}>{dict.world.note}</p>
         </section>
 
-        <section className={styles.card} aria-labelledby="world-title">
-          <h2 id="world-title" className={styles.cardTitle}>
-            {dict.filters.areas.world}
+        <section className={styles.card} aria-labelledby="tracks-title">
+          <h2 id="tracks-title" className={styles.cardTitle}>
+            {dict.tracks.title}
           </h2>
-          <p className={styles.note}>{dict.filters.comingSoon.world}</p>
+          <p className={styles.sub}>{dict.tracks.sub}</p>
+          <PeriodNote>{dict.filters.notFiltered}</PeriodNote>
+          <dl className={styles.stats}>
+            <div>
+              <dt>{dict.tracks.count}</dt>
+              <dd>
+                <span className={styles.big}>{format.whole(tracks.count)}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>{dict.tracks.years}</dt>
+              <dd>
+                <span className={styles.big}>{tracks.years.join("–")}</span>
+              </dd>
+            </div>
+          </dl>
+          <p className={styles.note}>{dict.tracks.note}</p>
         </section>
       </AreaOnly>
 
@@ -225,6 +241,12 @@ export function InfoPanel({ locale, dict, format }: Props) {
           )}
         </p>
         <p>{dict.credits.breeding(<a href="https://www.gbif.org/">GBIF</a>)}</p>
+        <p>
+          {dict.credits.tracks(
+            <a href="https://ipt.biodiversity.aq/resource?r=scar_raatd_trackingdata&v=1.5">SCAR RAATD</a>,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+          )}
+        </p>
         <p>
           {dict.credits.map(
             <a href="https://openfreemap.org/">OpenFreeMap</a>,
