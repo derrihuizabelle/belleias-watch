@@ -10,6 +10,9 @@ Two data problems found while exploring are handled here:
 
 import csv
 import datetime as dt
+import json
+import urllib.parse
+import urllib.request
 from collections import Counter, namedtuple
 from pathlib import Path
 
@@ -61,3 +64,56 @@ def load(species):
     per_day = Counter((r.date, r.dataset) for r in parsed)
     kept = [r for r in parsed if per_day[(r.date, r.dataset)] <= BULK_DATE]
     return kept, len(parsed) - len(kept)
+
+
+# The feeding ground of whales seen off Brazil: South Georgia and the South
+# Sandwich Islands (latitude 50-62°S, longitude 45-20°W). Not in the Brazil CSV,
+# so it is fetched from the GBIF API once and cached under data/raw/.
+FEEDING_BOX = (-62.0, -50.0, -45.0, -20.0)  # south, north, west, east
+FEEDING_RAW = RAW_DIR / "gbif_humpback_feeding.json"
+GBIF_SEARCH = "https://api.gbif.org/v1/occurrence/search"
+HUMPBACK_TAXON = 5220086
+FEEDING_FIELDS = ["gbifID", "year", "month", "day", "decimalLatitude", "decimalLongitude", "datasetKey", "organismID"]
+
+
+def in_feeding_ground(lat, lon):
+    south, north, west, east = FEEDING_BOX
+    return south <= lat <= north and west <= lon <= east
+
+
+def fetch_feeding(path=FEEDING_RAW):
+    """GBIF humpback occurrences in the feeding-ground box (~1,650), downloaded
+    once and then read from `path`, so the export runs offline afterwards."""
+    if path.exists():
+        return json.loads(path.read_text())
+    south, north, west, east = FEEDING_BOX
+    rows, offset = [], 0
+    while True:
+        query = urllib.parse.urlencode({
+            "taxonKey": HUMPBACK_TAXON, "decimalLatitude": f"{south},{north}",
+            "decimalLongitude": f"{west},{east}", "limit": 300, "offset": offset,
+        })
+        request = urllib.request.Request(f"{GBIF_SEARCH}?{query}", headers={"User-Agent": "belleias-watch-export"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            page = json.load(response)
+        rows += [{k: r.get(k) for k in FEEDING_FIELDS} for r in page["results"]]
+        offset += len(page["results"])
+        if page["endOfRecords"] or not page["results"]:
+            break
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows))
+    return rows
+
+
+def feeding_records(rows):
+    """Records in the feeding-ground box with a full date, region "Feeding ground"."""
+    out = []
+    for row in rows:
+        try:
+            date = dt.date(row["year"], row["month"], row["day"])
+            lat, lon = float(row["decimalLatitude"]), float(row["decimalLongitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if in_feeding_ground(lat, lon):
+            out.append(Record("Feeding ground", date, row["datasetKey"], row.get("organismID") or "", lat, lon))
+    return out

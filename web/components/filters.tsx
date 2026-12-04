@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import type { Dictionary } from "@/lib/dictionaries";
 import { AREAS, setArea, setPeriod, useArea, usePeriod, type Area } from "@/lib/filters";
-import type { Period } from "@/lib/period";
+import { getFormatters } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
+import { inPeriod, type Period } from "@/lib/period";
 import styles from "./filters.module.css";
 
 type Text = Dictionary["filters"];
@@ -75,4 +77,11 @@ export function AreaOnly({ area, children }: { area: Area; children: ReactNode }
 /** Marks a part that does not follow the Period, once the visitor narrows it. */
 export function PeriodNote({ children }: { children: ReactNode }) {
   return usePeriod() ? <p className={styles.periodNote}>{children}</p> : null;
+}
+
+/** How many items (each a list of dates) fall in the chosen period; all of them by default. */
+export function PeriodCount({ dates, locale }: { dates: (readonly string[])[]; locale: Locale }) {
+  const period = usePeriod();
+  const count = period ? dates.filter((d) => inPeriod(d, period)).length : dates.length;
+  return getFormatters(locale).whole(count);
 }

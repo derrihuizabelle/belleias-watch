@@ -16,7 +16,7 @@ import { AREAS, useArea, usePeriod, type Area } from "@/lib/filters";
 import { getFormatters } from "@/lib/format";
 import { localeTags, type Locale } from "@/lib/i18n";
 import type { MapLayers } from "@/lib/map-data";
-import { pickSightings, withAges, type Period, type SightingRow } from "@/lib/period";
+import { inPeriod, pickSightings, withAges, type Connection, type Period, type SightingRow } from "@/lib/period";
 import { getResolvedTheme, useResolvedTheme, type Theme } from "@/lib/theme";
 import { AreaFilter, PeriodFilter } from "./filters";
 import styles from "./whale-map.module.css";
@@ -31,6 +31,8 @@ const LABEL_FONT = ["Noto Sans Bold"];
 const LAYER_GROUPS = {
   latest: ["sightings"],
   seasonal: ["centre-path", "centre-markers", "centre-labels"],
+  // The wide, transparent hit line makes the thin connections easy to hover and tap.
+  connections: ["connections", "connections-hit"],
 } as const;
 type LayerGroup = keyof typeof LAYER_GROUPS;
 type Visibility = Record<LayerGroup, boolean>;
@@ -40,6 +42,7 @@ const LAYER_AREAS: Record<LayerGroup, readonly Area[]> = {
   latest: AREAS,
   // A coastal summary: only readable at the Brazil zoom.
   seasonal: ["brazil"],
+  connections: ["south-atlantic"],
 };
 
 /** What the map shows: the visitor's toggles, minus the groups the Area does not offer. */
@@ -62,9 +65,9 @@ const AREA_BOUNDS: Record<Exclude<Area, "brazil">, [[number, number], [number, n
 };
 const boundsFor = (area: Area, layers: MapLayers) => (area === "brazil" ? layers.bounds : AREA_BOUNDS[area]);
 const FIT_PADDING = { top: 64, right: 56, bottom: 48, left: 40 };
-/** On a wide map the filter box covers the west of the wide Areas, so they fit to its right. */
+/** The filter box covers part of the wide Areas: they fit to its right on a wide map, below it on a small one. */
 const fitPadding = (area: Area, mapWidth: number) =>
-  area !== "brazil" && mapWidth > 760 ? { ...FIT_PADDING, left: 300 } : FIT_PADDING;
+  area === "brazil" ? FIT_PADDING : mapWidth > 760 ? { ...FIT_PADDING, left: 300 } : { ...FIT_PADDING, top: 180 };
 
 /** The sightings layer's data: the server's latest, or the latest of the chosen period. */
 type LatestSightings = Pick<MapLayers, "sightings" | "maxAgeDays" | "newestLabel" | "oldestLabel">;
@@ -95,6 +98,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     seasonPale: "#fdba74",
     markerFill: "#fff",
     halo: "#fff",
+    connection: "#be185d",
   },
   dark: {
     new: "#e3f1ff",
@@ -105,6 +109,7 @@ const PALETTE: Record<Theme, Record<string, string>> = {
     seasonPale: "#9a3412",
     markerFill: "#1b1b1d",
     halo: "#0c0c0c",
+    connection: "#f472b6",
   },
 };
 
@@ -122,9 +127,33 @@ function sightingsData(latest: LatestSightings) {
   };
 }
 
-function overlaySources(layers: MapLayers, latest: LatestSightings): Record<string, SourceSpecification> {
+/** A gentle arc from a to b, bulging east (out to sea), so the lines read as connections, not straight routes. */
+function arc([x0, y0]: [number, number], [x1, y1]: [number, number], steps = 24): [number, number][] {
+  const bulge = 0.2 * Math.sign(y0 - y1 || 1);
+  const cx = (x0 + x1) / 2 + (y0 - y1) * bulge;
+  const cy = (y0 + y1) / 2 - (x0 - x1) * bulge;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const u = 1 - t;
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+  });
+}
+
+function connectionsData(lines: Connection[]) {
+  return {
+    type: "FeatureCollection" as const,
+    features: lines.map((l) => ({
+      type: "Feature" as const,
+      geometry: { type: "LineString" as const, coordinates: arc([l.brazil.lon, l.brazil.lat], [l.feeding.lon, l.feeding.lat]) },
+      properties: { individual: l.individual, brazilDate: l.brazil.date, place: l.brazil.place, feedingDate: l.feeding.date },
+    })),
+  };
+}
+
+function overlaySources(layers: MapLayers, latest: LatestSightings, links: Connection[]): Record<string, SourceSpecification> {
   return {
     sightings: { type: "geojson", data: sightingsData(latest) },
+    connections: { type: "geojson", data: connectionsData(links) },
     "centre-path": {
       type: "geojson",
       data: {
@@ -164,6 +193,20 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
     high,
   ];
   return [
+    {
+      id: "connections",
+      type: "line",
+      source: "connections",
+      layout: { visibility: vis("connections"), "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": c.connection, "line-width": 2, "line-opacity": 0.85 },
+    },
+    {
+      id: "connections-hit",
+      type: "line",
+      source: "connections",
+      layout: { visibility: vis("connections") },
+      paint: { "line-color": c.connection, "line-width": 14, "line-opacity": 0 },
+    },
     {
       id: "sightings",
       type: "circle",
@@ -219,13 +262,16 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
   ];
 }
 
-function popupContent(title: string, detail: string) {
+function popupContent(title: string, ...details: string[]) {
   const root = document.createElement("div");
   const strong = document.createElement("strong");
   strong.textContent = title;
-  const line = document.createElement("div");
-  line.textContent = detail;
-  root.append(strong, line);
+  root.append(strong);
+  for (const detail of details) {
+    const line = document.createElement("div");
+    line.textContent = detail;
+    root.append(line);
+  }
   return root;
 }
 
@@ -278,7 +324,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   const { map: text, filters: filtersText } = clientDictionaries[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true });
+  const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true, connections: true });
   // Read at load time so a toggle flipped before the map is ready still applies.
   const visibleRef = useRef(visible);
   const area = useArea();
@@ -325,6 +371,12 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   }, [period, rows, layers, format]);
   const latestRef = useRef(latest);
 
+  const links = useMemo(
+    () => (period ? layers.connections.filter((l) => inPeriod([l.brazil.date, l.feeding.date], period)) : layers.connections),
+    [period, layers],
+  );
+  const linksRef = useRef(links);
+
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
@@ -360,24 +412,42 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
         if (!map) return;
         // A theme switch before "load" already added the overlay through setStyle.
         if (!map.getSource("sightings")) {
-          for (const [id, source] of Object.entries(overlaySources(layers, latestRef.current))) map.addSource(id, source);
+          for (const [id, source] of Object.entries(overlaySources(layers, latestRef.current, linksRef.current))) map.addSource(id, source);
           const shown = shownGroups(visibleRef.current, areaRef.current);
           for (const layer of overlayLayers(layers, mapThemeRef.current ?? initialTheme, shown)) map.addLayer(layer);
         }
 
-        const popup = new maplibregl.Popup({ closeButton: false, offset: 8, maxWidth: "220px" });
+        // closeOnClick off: on touch the tap that opens the popup would close it again; mouseleave closes it instead.
+        const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, maxWidth: "220px" });
         // Built once: the popup re-renders on every mousemove over a sighting.
         const dateFormat = new Intl.DateTimeFormat(localeTags[locale], { dateStyle: "medium", timeZone: "UTC" });
+        const formatDate = (date: string) => dateFormat.format(new Date(`${date}T00:00:00Z`));
         const showPopup = (e: MapLayerMouseEvent) => {
           const feature = e.features?.[0];
-          if (!feature || feature.geometry.type !== "Point" || !map) return;
+          if (!feature || !map) return;
+          if (feature.geometry.type === "LineString") {
+            // A connection: the Individual's two sightings, shown where the pointer is.
+            const c = feature.properties as { individual: string; brazilDate: string; place: string; feedingDate: string };
+            popup
+              .setLngLat(e.lngLat)
+              .setDOMContent(
+                popupContent(
+                  text.individual(c.individual),
+                  text.offBrazil(formatDate(c.brazilDate), c.place),
+                  text.inFeedingGround(formatDate(c.feedingDate)),
+                ),
+              )
+              .addTo(map);
+            return;
+          }
+          if (feature.geometry.type !== "Point") return;
           const props = feature.properties as
             | { date: string; region: string }
             | { label: string; recordsText: string };
           // A sighting shows its date and region; a seasonal node, its region and record count.
           const content =
             "date" in props
-              ? popupContent(dateFormat.format(new Date(`${props.date}T00:00:00Z`)), props.region)
+              ? popupContent(formatDate(props.date), props.region)
               : popupContent(props.label, props.recordsText);
           popup
             .setLngLat(feature.geometry.coordinates as [number, number])
@@ -385,7 +455,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
             .addTo(map);
         };
         // Layer-bound listeners live on the map, so they survive basemap swaps.
-        for (const layer of ["sightings", "centre-markers"]) {
+        for (const layer of ["sightings", "centre-markers", "connections-hit"]) {
           map.on("mousemove", layer, (e) => {
             map!.getCanvas().style.cursor = "pointer";
             showPopup(e);
@@ -419,7 +489,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
     map.setStyle(STYLE_URL[theme], {
       transformStyle: (_previous, next) => ({
         ...next,
-        sources: { ...next.sources, ...overlaySources(layers, latestRef.current) },
+        sources: { ...next.sources, ...overlaySources(layers, latestRef.current, linksRef.current) },
         layers: [...next.layers, ...overlayLayers(layers, theme, shownGroups(visibleRef.current, areaRef.current))],
       }),
     });
@@ -430,6 +500,11 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
     latestRef.current = latest;
     (mapRef.current?.getSource("sightings") as GeoJSONSource | undefined)?.setData(sightingsData(latest));
   }, [latest]);
+
+  useEffect(() => {
+    linksRef.current = links;
+    (mapRef.current?.getSource("connections") as GeoJSONSource | undefined)?.setData(connectionsData(links));
+  }, [links]);
 
   // A new Area fits the map to it and hides the layers it does not offer.
   useEffect(() => {
@@ -448,7 +523,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   }
 
   const shown = shownGroups(visible, area);
-  const unavailable = (group: LayerGroup) => (LAYER_AREAS[group].includes(area) ? undefined : filtersText.onlyInBrazil);
+  const unavailable = (group: LayerGroup) => (LAYER_AREAS[group].includes(area) ? undefined : filtersText.onlyIn[LAYER_AREAS[group][0]]);
 
   return (
     <div className={styles.wrap}>
@@ -507,6 +582,18 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
                 <span>{text.fewerRecords}</span>
                 <span>{text.moreRecords}</span>
               </span>
+            </div>
+          </LayerToggle>
+          <LayerToggle
+            label={text.connections}
+            hint={text.connectionsHint(format.whole(links.length))}
+            checked={shown.connections}
+            unavailable={unavailable("connections")}
+            onChange={(on) => toggle("connections", on)}
+          >
+            <div className={styles.legend}>
+              <span className={styles.connectionSwatch} aria-hidden="true" />
+              <span>{text.connectionsLegend}</span>
             </div>
           </LayerToggle>
         </fieldset>

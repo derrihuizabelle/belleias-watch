@@ -1,8 +1,8 @@
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import { forecast, getCalendarYears, getSeasonalSpread, meta, population, seasons, southRegion } from "@/lib/map-data";
-import { AreaOnly, PeriodNote } from "./filters";
+import { connections, forecast, getCalendarYears, getSeasonalSpread, meta, population, seasons, southRegion } from "@/lib/map-data";
+import { AreaOnly, PeriodCount, PeriodNote } from "./filters";
 import { LanguageSwitcher } from "./language-switcher";
 import { PeriodCalendar } from "./period-calendar";
 import { SeasonalChart } from "./seasonal-chart";
@@ -133,16 +133,47 @@ export function InfoPanel({ locale, dict, format }: Props) {
         </section>
       </AreaOnly>
 
-      {(["south-atlantic", "world"] as const).map((area) => (
-        <AreaOnly key={area} area={area}>
-          <section className={styles.card} aria-labelledby={`${area}-title`}>
-            <h2 id={`${area}-title`} className={styles.cardTitle}>
-              {dict.filters.areas[area]}
-            </h2>
-            <p className={styles.note}>{dict.filters.comingSoon[area]}</p>
-          </section>
-        </AreaOnly>
-      ))}
+      <AreaOnly area="south-atlantic">
+        <section className={styles.card} aria-labelledby="connections-title">
+          <h2 id="connections-title" className={styles.cardTitle}>
+            {dict.connections.title}
+          </h2>
+          <p className={styles.sub}>{dict.connections.sub}</p>
+          <dl className={styles.stats}>
+            <div>
+              <dt>{dict.connections.count}</dt>
+              <dd>
+                <span className={styles.big}>
+                  <PeriodCount dates={connections.dates} locale={locale} />
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>{dict.connections.offBrazil}</dt>
+              <dd>
+                <span className={styles.big}>{format.whole(connections.individuals.brazil)}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>{dict.connections.feedingGround}</dt>
+              <dd>
+                <span className={styles.big}>{format.whole(connections.individuals.feeding_ground)}</span>
+              </dd>
+            </div>
+          </dl>
+          <p className={styles.note}>{dict.connections.individualsNote}</p>
+          <p className={styles.note}>{dict.connections.note}</p>
+        </section>
+      </AreaOnly>
+
+      <AreaOnly area="world">
+        <section className={styles.card} aria-labelledby="world-title">
+          <h2 id="world-title" className={styles.cardTitle}>
+            {dict.filters.areas.world}
+          </h2>
+          <p className={styles.note}>{dict.filters.comingSoon.world}</p>
+        </section>
+      </AreaOnly>
 
       <footer className={styles.footer}>
         <p>
@@ -151,6 +182,13 @@ export function InfoPanel({ locale, dict, format }: Props) {
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
           )}{" "}
           {dict.credits.records(contributors)}
+        </p>
+        <p>
+          {dict.credits.connections(
+            <a href="https://happywhale.com/">Happywhale</a>,
+            <a href="https://www.gbif.org/">GBIF</a>,
+            <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>,
+          )}
         </p>
         <p>
           {dict.credits.map(

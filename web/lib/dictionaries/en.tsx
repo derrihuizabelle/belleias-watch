@@ -59,6 +59,21 @@ export const en = {
     caption: (south: string, records: string) =>
       `Each row uses its own region’s scale, so compare months within a row, not rows with each other. The south (${south}) has only ${records} records, so its row is noisier; its two peaks, July and October, fit whales passing north and returning south, though sightings also reflect where people look, not only where whales are.`,
   },
+  connections: {
+    title: "Connections",
+    sub: "The same Individual photographed off Brazil and in the South Georgia and South Sandwich feeding ground",
+    count: "Connections",
+    offBrazil: "Individuals off Brazil",
+    feedingGround: "Individuals in the feeding ground",
+    individualsNote: "Photo-identified Individuals in each place, all seasons.",
+    note: (
+      <>
+        Each line joins one Individual’s two sightings closest in time.{" "}
+        <strong>Its two ends are confirmed; the path between them is unknown.</strong> Only exact photo-ID matches
+        count, and most whales are photographed in only one of the two places.
+      </>
+    ),
+  },
   credits: {
     sightings: (gbif: ReactNode, license: ReactNode): ReactNode => (
       <>
@@ -66,6 +81,11 @@ export const en = {
       </>
     ),
     records: (contributors: string) => `Records from ${contributors}.`,
+    connections: (happywhale: ReactNode, gbif: ReactNode, license: ReactNode): ReactNode => (
+      <>
+        Connections: {happywhale} photo-identification via {gbif}, {license}.
+      </>
+    ),
     andOthers: "and others",
     map: (openFreeMap: ReactNode, openMapTiles: ReactNode, osm: ReactNode): ReactNode => (
       <>
@@ -82,13 +102,11 @@ export const en = {
     period: "Period",
     from: "From",
     to: "To",
-    periodHint: "Filters sightings and the regional calendar",
+    periodHint: "Filters sightings, connections and the regional calendar",
     notFiltered: "All seasons: does not follow the period",
     periodError: "Sightings for this period could not load, so the latest are shown.",
-    onlyInBrazil: "Only in the Brazil area",
+    onlyIn: { brazil: "Only in the Brazil area", "south-atlantic": "Only in the South Atlantic area", world: "Only in the World area" },
     comingSoon: {
-      "south-atlantic":
-        "Coming here: connections, the same whales photographed off Brazil and in the South Georgia and South Sandwich feeding ground, and that feeding ground as a row in the regional calendar.",
       world:
         "Coming here: the season of eight breeding grounds side by side, and satellite tracks of whales from other populations.",
     },
@@ -109,6 +127,12 @@ export const en = {
     seasonalLegend: "Colour and width: records behind each part",
     fewerRecords: "Fewer records",
     moreRecords: "More records",
+    connections: "Connections (Photo-ID)",
+    connectionsHint: (count: string) => `${count} Individuals seen in both places`,
+    connectionsLegend: "Ends confirmed, path between them unknown",
+    individual: (id: string) => `Individual ${id}`,
+    offBrazil: (date: string, place: string) => `Off Brazil: ${date}, ${place}`,
+    inFeedingGround: (date: string) => `Feeding ground: ${date}`,
   },
 };
 

@@ -121,6 +121,13 @@
   background: linear-gradient(to right, var(--season-pale), var(--season));
 }
 
+/* A solid line, like the connections on the map (the seasonal shift is dashed). */
+.connectionSwatch {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--connection);
+}
+
 .rampLabels {
   display: flex;
   justify-content: space-between;

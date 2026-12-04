@@ -65,3 +65,14 @@ export function calendarRows(regions: CalendarYears, monthLabels: string[], [fro
     };
   });
 }
+
+/** The same Individual seen off Brazil and in the feeding ground (map.json `connections.lines`). */
+export type Connection = {
+  individual: string;
+  brazil: { date: string; lat: number; lon: number; place: string };
+  feeding: { date: string; lat: number; lon: number };
+};
+
+/** A connection follows the period when either of its two sightings falls in it. */
+export const inPeriod = (dates: readonly string[], [from, to]: Period) =>
+  dates.some((date) => Number(date.slice(0, 4)) >= from && Number(date.slice(0, 4)) <= to);

@@ -58,6 +58,22 @@ export const es: Dictionary = {
     caption: (south, records) =>
       `Cada fila usa la escala de su propia región: compara los meses dentro de una fila, no las filas entre sí. El sur (${south}) solo tiene ${records} registros, así que su fila es más irregular; sus dos picos, julio y octubre, encajan con ballenas que pasan hacia el norte y regresan al sur, aunque los avistamientos también reflejan dónde mira la gente, no solo dónde están las ballenas.`,
   },
+  connections: {
+    title: "Conexiones",
+    sub: "El mismo individuo fotografiado frente a Brasil y en la zona de alimentación de las islas Georgias del Sur y Sandwich del Sur",
+    count: "Conexiones",
+    offBrazil: "Individuos frente a Brasil",
+    feedingGround: "Individuos en la zona de alimentación",
+    individualsNote: "Individuos fotoidentificados en cada lugar, todas las temporadas.",
+    note: (
+      <>
+        Cada línea une los dos avistamientos más cercanos en el tiempo de un individuo.{" "}
+        <strong>Sus dos extremos están confirmados; el camino entre ellos es desconocido.</strong> Solo cuentan
+        coincidencias exactas de fotoidentificación, y la mayoría de las ballenas se fotografía en solo uno de los dos
+        lugares.
+      </>
+    ),
+  },
   credits: {
     sightings: (gbif, license): ReactNode => (
       <>
@@ -65,6 +81,11 @@ export const es: Dictionary = {
       </>
     ),
     records: (contributors) => `Registros de ${contributors}.`,
+    connections: (happywhale, gbif, license): ReactNode => (
+      <>
+        Conexiones: fotoidentificación de {happywhale} vía {gbif}, {license}.
+      </>
+    ),
     andOthers: "y otros",
     map: (openFreeMap, openMapTiles, osm): ReactNode => (
       <>
@@ -81,13 +102,11 @@ export const es: Dictionary = {
     period: "Período",
     from: "Desde",
     to: "Hasta",
-    periodHint: "Filtra los avistamientos y el calendario por región",
+    periodHint: "Filtra los avistamientos, las conexiones y el calendario por región",
     notFiltered: "Todas las temporadas: no sigue el período",
     periodError: "No se pudieron cargar los avistamientos de este período; se muestran los más recientes.",
-    onlyInBrazil: "Solo en el área Brasil",
+    onlyIn: { brazil: "Solo en el área Brasil", "south-atlantic": "Solo en el área Atlántico Sur", world: "Solo en el área Mundo" },
     comingSoon: {
-      "south-atlantic":
-        "Próximamente aquí: conexiones, las mismas ballenas fotografiadas frente a Brasil y en la zona de alimentación de las islas Georgias del Sur y Sandwich del Sur, y esa zona de alimentación como una fila en el calendario por región.",
       world:
         "Próximamente aquí: la temporada de ocho zonas de reproducción lado a lado y rastreos satelitales de ballenas de otras poblaciones.",
     },
@@ -108,5 +127,11 @@ export const es: Dictionary = {
     seasonalLegend: "Color y grosor: registros de cada tramo",
     fewerRecords: "Menos registros",
     moreRecords: "Más registros",
+    connections: "Conexiones (fotoidentificación)",
+    connectionsHint: (count) => `${count} individuos vistos en los dos lugares`,
+    connectionsLegend: "Extremos confirmados, camino entre ellos desconocido",
+    individual: (id) => `Individuo ${id}`,
+    offBrazil: (date, place) => `Frente a Brasil: ${date}, ${place}`,
+    inFeedingGround: (date) => `Zona de alimentación: ${date}`,
   },
 };

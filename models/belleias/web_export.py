@@ -10,6 +10,8 @@ Two layers, both from the cleaned GBIF humpback records (occurrences.py):
   * seasonal: where sightings concentrate in each month of the season, from
     recent seasons. This is the *observed* seasonal shift along the coast, not
     a route prediction: the data are scattered sightings, not tracked whales.
+  * connections: the same Individual (Happywhale photo-ID) seen off Brazil and
+    in the South Georgia / South Sandwich feeding ground, fetched from GBIF.
 
 The forecast and population outputs are copied in if they exist, so the page
 can show them next to the map. Run after the models:
@@ -24,7 +26,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from belleias.occurrences import DATA_DIR, load
+from belleias.occurrences import DATA_DIR, feeding_records, fetch_feeding, load
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 # Fetched by the page only when the visitor picks a period, so the first load stays small.
@@ -169,6 +171,39 @@ def seasonal_path(regions, path):
     return pieces
 
 
+# Happywhale's photo-ID of an Individual. Only these ids count for a connection:
+# an exact match of the same catalogue id, never an inferred one.
+PHOTO_ID = "https://happywhale.com/individual/"
+
+
+def connections(brazil, feeding):
+    """One line per Individual photographed both off Brazil and in the feeding
+    ground, joining its two sightings closest in time; plus how many
+    photo-identified Individuals each place has."""
+    def by_individual(records):
+        out = defaultdict(list)
+        for r in records:
+            if r.organism.startswith(PHOTO_ID) and r.lon is not None:
+                out[r.organism].append(r)
+        return out
+
+    seen_brazil, seen_feeding = by_individual(brazil), by_individual(feeding)
+    identified = {place: len({r.organism for r in records if r.organism.startswith(PHOTO_ID)})
+                  for place, records in (("brazil", brazil), ("feeding_ground", feeding))}
+    lines = []
+    for organism in seen_brazil.keys() & seen_feeding.keys():
+        b, f = min(((b, f) for b in seen_brazil[organism] for f in seen_feeding[organism]),
+                   key=lambda pair: (abs((pair[0].date - pair[1].date).days), pair[0].date))
+        lines.append({
+            "individual": organism.removeprefix(PHOTO_ID),
+            "brazil": {"date": b.date.isoformat(), "lat": round(b.lat, 4), "lon": round(b.lon, 4),
+                       "place": map_region(b) or b.region},
+            "feeding": {"date": f.date.isoformat(), "lat": round(f.lat, 4), "lon": round(f.lon, 4)},
+        })
+    lines.sort(key=lambda line: (line["brazil"]["date"], line["individual"]))
+    return {"individuals": identified, "lines": lines}
+
+
 def read_prediction(name):
     path = DATA_DIR / "predictions" / name
     return json.loads(path.read_text()) if path.exists() else None
@@ -186,11 +221,13 @@ def main():
         "seasonal": {"first_season": FIRST_SEASON, "months": seasonal(records)},
         "season_dates": read_prediction("season_dates.json"),
         "population": read_prediction("population.json"),
+        "connections": connections(records, feeding_records(fetch_feeding())),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))
     YEARLY_OUT.write_text(json.dumps(yearly_sightings(records), ensure_ascii=False, separators=(",", ":")))
-    print(f"wrote {OUT} ({len(data['latest'])} sightings, {len(data['seasonal']['months'])} months)")
+    print(f"wrote {OUT} ({len(data['latest'])} sightings, {len(data['seasonal']['months'])} months, "
+          f"{len(data['connections']['lines'])} connections)")
 
 
 if __name__ == "__main__":

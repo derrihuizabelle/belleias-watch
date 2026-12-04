@@ -1,7 +1,7 @@
 import "server-only";
 import raw from "@/public/data/map.json";
 import type { Formatters } from "./format";
-import { withAges, type CalendarYears, type Period, type Sighting, type SightingPoint } from "./period";
+import { withAges, type CalendarYears, type Connection, type Period, type Sighting, type SightingPoint } from "./period";
 
 // map.json is produced by models/belleias/web_export.py and read at build time.
 // Everything here runs on the server; only the small derived shapes below
@@ -51,6 +51,8 @@ export type MapLayers = {
   /** Regional centres south to north, in the order the season peaks. */
   centres: { segments: CentreSegment[]; markers: CentreMarker[]; minRecords: number; maxRecords: number };
   bounds: [[number, number], [number, number]];
+  /** South Atlantic Area: one line per Individual photographed off Brazil and in the feeding ground. */
+  connections: Connection[];
 };
 
 /** Language-neutral layers, computed once; labels are added per locale by `getMapLayers`. */
@@ -92,6 +94,7 @@ const data = raw as unknown as {
       population_target: PopulationPoint;
     };
   };
+  connections: { individuals: { brazil: number; feeding_ground: number }; lines: Connection[] };
 };
 
 function buildMapLayers(): RawMapLayers {
@@ -135,6 +138,7 @@ function buildMapLayers(): RawMapLayers {
       [west, south],
       [east, north],
     ],
+    connections: data.connections.lines,
   };
 }
 
@@ -196,6 +200,12 @@ export const getCalendarYears = (format: Formatters): { monthLabels: string[]; r
   monthLabels: data.calendar.regions[0].months.map((m) => format.month(m.month)),
   regions: data.calendar.regions.map((r) => ({ region: r.region, years: r.years })),
 });
+
+/** Counts for the connections card; `dates` lets the card follow the period on the client. */
+export const connections = {
+  individuals: data.connections.individuals,
+  dates: data.connections.lines.map((l) => [l.brazil.date, l.feeding.date] as const),
+};
 
 /** The southernmost region (last in map.json), named in the captions because its row rests on few records. */
 const south = data.calendar.regions[data.calendar.regions.length - 1];

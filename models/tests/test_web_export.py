@@ -87,3 +87,45 @@ def test_yearly_sightings_keep_the_newest_of_each_season_since_2015():
     assert out == [["2020-08-01", -17.0, -39.1, "BA-ES (Abrolhos)"],
                    ["2016-07-03", -18.0, -39.0, "BA-ES (Abrolhos)"],
                    ["2016-07-02", -18.0, -39.0, "BA-ES (Abrolhos)"]]
+
+
+HW = "https://happywhale.com/individual/"
+
+
+def brazil(organism, date, lat=-18.0, lon=-39.0):
+    return Record("BA-ES (Abrolhos)", date, "hw", organism, lat, lon)
+
+
+def feeding(organism, date, lat=-54.3, lon=-36.5):
+    return Record("Feeding ground", date, "hw", organism, lat, lon)
+
+
+def test_an_individual_seen_in_both_places_gives_one_connection():
+    from belleias.web_export import connections
+    out = connections([brazil(HW + "7", dt.date(2019, 8, 12))], [feeding(HW + "7", dt.date(2020, 2, 3))])
+    assert out["lines"] == [{
+        "individual": "7",
+        "brazil": {"date": "2019-08-12", "lat": -18.0, "lon": -39.0, "place": "BA-ES (Abrolhos)"},
+        "feeding": {"date": "2020-02-03", "lat": -54.3, "lon": -36.5},
+    }]
+
+
+def test_a_connection_joins_the_pair_of_sightings_closest_in_time():
+    from belleias.web_export import connections
+    seen_brazil = [brazil(HW + "7", dt.date(2012, 8, 1)), brazil(HW + "7", dt.date(2019, 9, 1), lat=-23.0, lon=-43.0)]
+    seen_feeding = [feeding(HW + "7", dt.date(2020, 1, 15)), feeding(HW + "7", dt.date(2024, 2, 1))]
+    (line,) = connections(seen_brazil, seen_feeding)["lines"]
+    assert line["brazil"]["date"] == "2019-09-01" and line["brazil"]["place"] == "RJ-SP"
+    assert line["feeding"]["date"] == "2020-01-15"
+
+
+def test_no_match_no_connection_and_only_exact_photo_ids_count():
+    from belleias.web_export import connections
+    seen_brazil = [brazil(HW + "1", dt.date(2019, 8, 1)), brazil(HW + "2", dt.date(2019, 8, 1)),
+                   brazil("", dt.date(2019, 8, 1)), brazil("87777", dt.date(2019, 8, 1))]
+    seen_feeding = [feeding(HW + "3", dt.date(2020, 2, 1)), feeding(HW + "20", dt.date(2020, 2, 1)),
+                    feeding("", dt.date(2020, 2, 1)), feeding("87777", dt.date(2020, 2, 1))]
+    out = connections(seen_brazil, seen_feeding)
+    assert out["lines"] == []
+    # Photo-identified Individuals per place: Happywhale ids only, each counted once.
+    assert out["individuals"] == {"brazil": 2, "feeding_ground": 2}

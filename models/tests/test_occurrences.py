@@ -49,3 +49,30 @@ def test_load_drops_bulk_dates_and_unparseable_rows(tmp_path, monkeypatch):
         (dt.date(2024, 8, 3), "a"),
     ]
     assert records[-1].organism == "whale-1"
+
+
+@pytest.mark.parametrize("lat, lon, inside", [
+    (-54.3, -36.5, True),    # South Georgia
+    (-57.8, -26.4, True),    # South Sandwich Islands
+    (-50.0, -45.0, True),    # box edges are included
+    (-62.5, -36.5, False),   # too far south
+    (-51.7, -57.9, False),   # Falklands / Malvinas, west of the box
+    (-18.0, -39.0, False),   # off Brazil
+])
+def test_in_feeding_ground(lat, lon, inside):
+    from belleias.occurrences import in_feeding_ground
+    assert in_feeding_ground(lat, lon) is inside
+
+
+def test_feeding_records_keep_dated_sightings_in_the_box():
+    from belleias.occurrences import feeding_records
+    rows = [
+        {"year": 2020, "month": 2, "day": 3, "decimalLatitude": -54.3, "decimalLongitude": -36.5,
+         "datasetKey": "hw", "organismID": "https://happywhale.com/individual/7"},
+        {"year": 2020, "month": 2, "day": None, "decimalLatitude": -54.3, "decimalLongitude": -36.5,
+         "datasetKey": "x"},
+        {"year": 2020, "month": 2, "day": 3, "decimalLatitude": -48.0, "decimalLongitude": -36.5, "datasetKey": "x"},
+    ]
+    (r,) = feeding_records(rows)
+    assert r == occurrences.Record("Feeding ground", dt.date(2020, 2, 3), "hw",
+                                   "https://happywhale.com/individual/7", -54.3, -36.5)
