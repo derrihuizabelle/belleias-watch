@@ -74,7 +74,8 @@ export const en = {
       <>
         Each line joins one Individual’s two sightings closest in time.{" "}
         <strong>Its two ends are confirmed; the path between them is unknown.</strong> Only exact photo-ID matches
-        count, and most whales are photographed in only one of the two places.
+        count, and most whales are photographed in only one of the two places. A connection shows when either of its
+        two sightings falls in the Period, so one end can be outside it.
       </>
     ),
   },
@@ -90,7 +91,7 @@ export const en = {
       "colombia-ecuador": "Colombia / Ecuador",
       hawaii: "Hawaii",
       caribbean: "Caribbean",
-    } as Record<string, string>,
+    },
     ground: "Breeding ground",
     sightings: (count: string) => `${count} sightings`,
     cell: (ground: string, month: string, share: string, sightings: string) =>
@@ -132,7 +133,7 @@ export const en = {
     ),
     breeding: (gbif: ReactNode): ReactNode => (
       <>
-        Breeding grounds: monthly counts of {gbif} occurrence data, each under its publisher’s licence (CC0, CC BY 4.0
+        Breeding grounds: monthly counts of {gbif} sightings, each under its publisher’s licence (CC0, CC BY 4.0
         or CC BY-NC 4.0).
       </>
     ),

@@ -73,7 +73,8 @@ export const pt: Dictionary = {
       <>
         Cada linha liga os dois avistamentos mais próximos no tempo de um indivíduo.{" "}
         <strong>As duas pontas são confirmadas; o caminho entre elas é desconhecido.</strong> Só contam
-        correspondências exatas de fotoidentificação, e a maioria das baleias é fotografada em só um dos dois lugares.
+        correspondências exatas de fotoidentificação, e a maioria das baleias é fotografada em só um dos dois lugares. Uma
+        conexão aparece quando um dos seus dois avistamentos cai no Período, então uma ponta pode ficar fora dele.
       </>
     ),
   },
@@ -130,7 +131,7 @@ export const pt: Dictionary = {
     ),
     breeding: (gbif): ReactNode => (
       <>
-        Áreas de reprodução: contagens mensais de dados de ocorrência do {gbif}, cada uma sob a licença de quem publicou
+        Áreas de reprodução: contagens mensais de avistamentos do {gbif}, cada uma sob a licença de quem publicou
         (CC0, CC BY 4.0 ou CC BY-NC 4.0).
       </>
     ),

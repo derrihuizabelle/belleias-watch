@@ -11,6 +11,7 @@
   --season: light-dark(#c2410c, #fb923c);
   /* The few-records end of the seasonal line; matches PALETTE.seasonPale in whale-map.tsx. */
   --season-pale: light-dark(#fdba74, #9a3412);
+  /* Connection lines and satellite tracks; match PALETTE.connection and PALETTE.track in whale-map.tsx. */
   --connection: light-dark(#be185d, #f472b6);
   --track: light-dark(#52525b, #a1a1aa);
   --ramp-new: light-dark(#08306b, #e3f1ff);

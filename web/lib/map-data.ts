@@ -115,7 +115,7 @@ const data = raw as unknown as {
   /** World Area: GBIF sightings per month since `first_season` in a box around each breeding ground; northern ones last. */
   breeding_grounds: {
     first_season: number;
-    grounds: { id: string; north: boolean; lat: number; lon: number; records: number; months: { month: number; records: number; share: number }[] }[];
+    grounds: { id: keyof Dictionary["world"]["grounds"]; north: boolean; lat: number; lon: number; records: number; months: { month: number; records: number; share: number }[] }[];
   };
 };
 
@@ -242,11 +242,11 @@ export const getCalendarYears = (format: Formatters): { monthLabels: string[]; r
 /** The year-round calendar for the South Atlantic Area; the feeding-ground row gets its translated name. */
 export const getYearRound = (format: Formatters, feedingGround: string): { monthLabels: string[]; regions: CalendarYears } => ({
   monthLabels: Array.from({ length: 12 }, (_, i) => format.month(i + 1)),
-  regions: data.year_round.map((r) => ({ region: r.region === "Feeding ground" ? feedingGround : r.region, years: r.years })),
+  regions: data.year_round.map((r) => ({ region: r.region === "feeding-ground" ? feedingGround : r.region, years: r.years })),
 });
 
 /** The World Area chart: each breeding ground's monthly shares, all seasons since `firstSeason` (it does not follow the period). */
-export const getBreedingGrounds = (format: Formatters, names: Record<string, string>) => ({
+export const getBreedingGrounds = (format: Formatters, names: Dictionary["world"]["grounds"]) => ({
   firstSeason: data.breeding_grounds.first_season,
   rows: data.breeding_grounds.grounds.map(
     (g): CalendarRow => ({

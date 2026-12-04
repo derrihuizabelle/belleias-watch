@@ -99,7 +99,7 @@ def brazil(organism, date, lat=-18.0, lon=-39.0):
 
 
 def feeding(organism, date, lat=-54.3, lon=-36.5):
-    return Record("Feeding ground", date, "hw", organism, lat, lon)
+    return Record("feeding-ground", date, "hw", organism, lat, lon)
 
 
 def test_an_individual_seen_in_both_places_gives_one_connection():
@@ -140,7 +140,7 @@ def test_year_round_adds_the_feeding_ground_row_with_twelve_months():
                    [feeding("", dt.date(2010, 1, 10))] * 9 + \
                    [feeding("", dt.date(2020, 1, 10), lat=-49.9)]  # outside the box
     rows = year_round(seen_brazil, seen_feeding)
-    assert [r["region"] for r in rows] == ["AL-RN", "SE-BA", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS", "Feeding ground"]
+    assert [r["region"] for r in rows] == ["AL-RN", "SE-BA", "BA-ES (Abrolhos)", "RJ-SP", "SC-RS", "feeding-ground"]
     fg = rows[-1]
     assert [m["month"] for m in fg["months"]] == list(range(1, 13))
     assert fg["records"] == 4  # old season and the record outside the box are left out

@@ -74,7 +74,8 @@ export const es: Dictionary = {
         Cada línea une los dos avistamientos más cercanos en el tiempo de un individuo.{" "}
         <strong>Sus dos extremos están confirmados; el camino entre ellos es desconocido.</strong> Solo cuentan
         coincidencias exactas de fotoidentificación, y la mayoría de las ballenas se fotografía en solo uno de los dos
-        lugares.
+        lugares. Una conexión aparece cuando uno de sus dos avistamientos cae en el Período, así que un extremo puede
+        quedar fuera de él.
       </>
     ),
   },
@@ -131,7 +132,7 @@ export const es: Dictionary = {
     ),
     breeding: (gbif): ReactNode => (
       <>
-        Zonas de reproducción: conteos mensuales de datos de presencia de {gbif}, cada uno bajo la licencia de quien lo
+        Zonas de reproducción: conteos mensuales de avistamientos de {gbif}, cada uno bajo la licencia de quien lo
         publicó (CC0, CC BY 4.0 o CC BY-NC 4.0).
       </>
     ),

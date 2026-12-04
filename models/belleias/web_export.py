@@ -33,8 +33,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from belleias.occurrences import (
-    BREEDING_GROUNDS, DATA_DIR, feeding_records, fetch_breeding_months, fetch_feeding, fetch_tracks, in_feeding_ground,
-    load,
+    BREEDING_GROUNDS, DATA_DIR, FEEDING_GROUND, FIRST_SEASON, feeding_records, fetch_breeding_months, fetch_feeding,
+    fetch_tracks, in_feeding_ground, load,
 )
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
@@ -43,7 +43,6 @@ YEARLY_OUT = OUT.with_name("sightings.json")
 # Fetched by the page only in the World Area.
 TRACKS_OUT = OUT.with_name("tracks.json")
 LATEST = 300                     # sightings shown as points
-FIRST_SEASON = 2015              # seasonal layer uses recent seasons only
 SEASON_MONTHS = range(6, 12)     # June to November
 MIN_MONTH_RECORDS = 30           # below this a month's centre is noise
 CALENDAR_MONTHS = range(5, 12)   # May to November: arrival to departure
@@ -125,6 +124,12 @@ def map_region(r):
     return None
 
 
+def month_shares(months, counts):
+    """Each month's records and share of the row's total, as the page's calendar rows want them."""
+    total = sum(counts)
+    return [{"month": m, "records": n, "share": round(n / total, 3) if total else 0.0} for m, n in zip(months, counts)]
+
+
 def calendar(records):
     """Per region, north to south: records per month and each month's share of
     that region's records, so a region with few sightings still shows its shape.
@@ -140,10 +145,8 @@ def calendar(records):
             points[region].append(r)
     out = []
     for _, region in MAP_REGIONS:
-        months = [{"month": m, "records": counts[(region, m)]} for m in CALENDAR_MONTHS]
+        months = month_shares(CALENDAR_MONTHS, [counts[(region, m)] for m in CALENDAR_MONTHS])
         total = sum(m["records"] for m in months)
-        for m in months:
-            m["share"] = round(m["records"] / total, 3) if total else 0.0
         years = sorted(y for reg, y in by_year if reg == region)
         entry = {"region": region, "records": total, "months": months,
                  "years": {str(y): by_year[(region, y)] for y in years}}
@@ -156,9 +159,6 @@ def calendar(records):
                       "peak_month": max(months, key=lambda m: m["records"])["month"]}
         out.append(entry)
     return out
-
-
-FEEDING_GROUND = "Feeding ground"
 
 
 def year_round(brazil, feeding):
@@ -175,10 +175,7 @@ def year_round(brazil, feeding):
     for row in [name for _, name in MAP_REGIONS] + [FEEDING_GROUND]:
         years = {str(y): by_year[(reg, y)] for reg, y in sorted(by_year) if reg == row}
         counts = [sum(c) for c in zip(*years.values())] or [0] * 12
-        total = sum(counts)
-        out.append({"region": row, "records": total,
-                    "months": [{"month": m, "records": n, "share": round(n / total, 3) if total else 0.0}
-                               for m, n in enumerate(counts, 1)],
+        out.append({"region": row, "records": sum(counts), "months": month_shares(range(1, 13), counts),
                     "years": years})
     return out
 
@@ -248,16 +245,13 @@ def breeding_grounds(counts):
     for ground in BREEDING_GROUNDS:
         south, north, west, east = ground["box"]
         months = counts[ground["id"]]
-        total = sum(months)
         out.append({"id": ground["id"], "north": ground["north"], "lat": (south + north) / 2, "lon": (west + east) / 2,
-                    "records": total,
-                    "months": [{"month": m, "records": n, "share": round(n / total, 3) if total else 0.0}
-                               for m, n in enumerate(months, 1)]})
+                    "records": sum(months), "months": month_shares(range(1, 13), months)})
     return out
 
 
 def tracks(rows):
-    """One track per tagged Individual (RAATD `eventRemarks` "individual_id= X |..."):
+    """One track per tagged whale (RAATD `eventRemarks` "individual_id= X |..."):
     its first position of each day in time order plus its very last one, as
     [lon, lat] with longitudes unwrapped so a track crossing 180° stays one line,
     and its tagging site and first/last year."""

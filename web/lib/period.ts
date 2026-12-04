@@ -8,6 +8,12 @@ export type SightingPoint = Sighting & { ageDays: number };
 /** One row of sightings.json: [date, lat, lon, region]. */
 export type SightingRow = [string, number, number, string];
 
+/** Whether a date ("2020-07-14") or a season ("2020") falls in the period. */
+export const inSeasons = (dateOrYear: string, [from, to]: Period) => {
+  const year = Number(dateOrYear.slice(0, 4));
+  return year >= from && year <= to;
+};
+
 const DAY_MS = 86_400_000;
 const toTime = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`);
 
@@ -29,11 +35,10 @@ export function withAges(sightings: Sighting[]) {
 }
 
 /** The `limit` newest sightings in the period; `rows` are newest first (see web_export.yearly_sightings). */
-export function pickSightings(rows: SightingRow[], [from, to]: Period, limit: number): Sighting[] {
+export function pickSightings(rows: SightingRow[], period: Period, limit: number): Sighting[] {
   const out: Sighting[] = [];
   for (const [date, lat, lon, region] of rows) {
-    const year = Number(date.slice(0, 4));
-    if (year < from || year > to) continue;
+    if (!inSeasons(date, period)) continue;
     out.push({ date, lat, lon, region });
     if (out.length === limit) break;
   }
@@ -50,11 +55,11 @@ export type CalendarRow = {
   months: { label: string; records: number; share: number }[];
 };
 
-export function calendarRows(regions: CalendarYears, monthLabels: string[], [from, to]: Period): CalendarRow[] {
+export function calendarRows(regions: CalendarYears, monthLabels: string[], period: Period): CalendarRow[] {
   return regions.map(({ region, years }) => {
     const counts = monthLabels.map(() => 0);
     for (const [year, months] of Object.entries(years)) {
-      if (Number(year) < from || Number(year) > to) continue;
+      if (!inSeasons(year, period)) continue;
       months.forEach((n, i) => (counts[i] += n));
     }
     const records = counts.reduce((a, b) => a + b, 0);
@@ -76,6 +81,5 @@ export type Connection = {
 /** One tagged whale's satellite Track (tracks.json, see web_export.tracks): [lon, lat] once a day. */
 export type Track = { site: string; years: [number, number]; coords: [number, number][] };
 
-/** A connection follows the period when either of its two sightings falls in it. */
-export const inPeriod = (dates: readonly string[], [from, to]: Period) =>
-  dates.some((date) => Number(date.slice(0, 4)) >= from && Number(date.slice(0, 4)) <= to);
+/** Whether any of `dates` falls in the period (a connection shows when either of its two sightings does). */
+export const inPeriod = (dates: readonly string[], period: Period) => dates.some((date) => inSeasons(date, period));

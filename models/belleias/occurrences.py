@@ -18,6 +18,8 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 RAW_DIR = DATA_DIR / "raw"
+FIRST_SEASON = 2015  # first season of the web export's seasonal layers and breeding-ground counts
+FEEDING_GROUND = "feeding-ground"  # region id of feeding-ground records; the page translates it
 BULK_DATE = 50  # records from one dataset on one day above this = report date
 
 # Coastal bands by latitude, north to south: (southern limit, name).
@@ -76,6 +78,14 @@ HUMPBACK_TAXON = 5220086
 FEEDING_FIELDS = ["gbifID", "year", "month", "day", "decimalLatitude", "decimalLongitude", "datasetKey", "organismID"]
 
 
+def get_json(url, params, timeout=60):
+    """GET `url` with `params` as the query string and parse the JSON response."""
+    request = urllib.request.Request(f"{url}?{urllib.parse.urlencode(params)}",
+                                     headers={"User-Agent": "belleias-watch-export"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.load(response)
+
+
 def in_feeding_ground(lat, lon):
     south, north, west, east = FEEDING_BOX
     return south <= lat <= north and west <= lon <= east
@@ -89,13 +99,10 @@ def fetch_feeding(path=FEEDING_RAW):
     south, north, west, east = FEEDING_BOX
     rows, offset = [], 0
     while True:
-        query = urllib.parse.urlencode({
+        page = get_json(GBIF_SEARCH, {
             "taxonKey": HUMPBACK_TAXON, "decimalLatitude": f"{south},{north}",
             "decimalLongitude": f"{west},{east}", "limit": 300, "offset": offset,
         })
-        request = urllib.request.Request(f"{GBIF_SEARCH}?{query}", headers={"User-Agent": "belleias-watch-export"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            page = json.load(response)
         rows += [{k: r.get(k) for k in FEEDING_FIELDS} for r in page["results"]]
         offset += len(page["results"])
         if page["endOfRecords"] or not page["results"]:
@@ -106,7 +113,7 @@ def fetch_feeding(path=FEEDING_RAW):
 
 
 def feeding_records(rows):
-    """Records in the feeding-ground box with a full date, region "Feeding ground"."""
+    """Records in the feeding-ground box with a full date, region FEEDING_GROUND."""
     out = []
     for row in rows:
         try:
@@ -115,7 +122,7 @@ def feeding_records(rows):
         except (KeyError, TypeError, ValueError):
             continue
         if in_feeding_ground(lat, lon):
-            out.append(Record("Feeding ground", date, row["datasetKey"], row.get("organismID") or "", lat, lon))
+            out.append(Record(FEEDING_GROUND, date, row["datasetKey"], row.get("organismID") or "", lat, lon))
     return out
 
 
@@ -134,7 +141,6 @@ BREEDING_GROUNDS = [
     {"id": "caribbean", "box": (10.5, 22.0, -72.0, -59.0), "north": True},
 ]
 BREEDING_RAW = RAW_DIR / "gbif_humpback_breeding_months.json"
-BREEDING_FIRST_YEAR = 2015
 
 
 def month_counts(page):
@@ -147,21 +153,18 @@ def month_counts(page):
 
 
 def fetch_breeding_months(path=BREEDING_RAW):
-    """Humpback sightings per month since 2015 in each breeding-ground box, from
+    """Humpback sightings per month since FIRST_SEASON in each breeding-ground box, from
     GBIF month facets (one small request per ground, no download). Cached in
     `path`; grounds missing from the cache are fetched. Delete it to refresh."""
     cached = json.loads(path.read_text()) if path.exists() else {}
     missing = [g for g in BREEDING_GROUNDS if g["id"] not in cached]
     for ground in missing:
         south, north, west, east = ground["box"]
-        query = urllib.parse.urlencode({
+        cached[ground["id"]] = month_counts(get_json(GBIF_SEARCH, {
             "taxonKey": HUMPBACK_TAXON, "decimalLatitude": f"{south},{north}",
-            "decimalLongitude": f"{west},{east}", "year": f"{BREEDING_FIRST_YEAR},{dt.date.today().year}",
+            "decimalLongitude": f"{west},{east}", "year": f"{FIRST_SEASON},{dt.date.today().year}",
             "limit": 0, "facet": "month", "facetLimit": 12,
-        })
-        request = urllib.request.Request(f"{GBIF_SEARCH}?{query}", headers={"User-Agent": "belleias-watch-export"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            cached[ground["id"]] = month_counts(json.load(response))
+        }))
     if missing:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(cached))
@@ -186,10 +189,7 @@ def fetch_tracks(path=TRACKS_RAW):
                   "fields": ",".join(TRACK_FIELDS)}
         if after:
             params["after"] = after
-        request = urllib.request.Request(f"{OBIS_SEARCH}?{urllib.parse.urlencode(params)}",
-                                         headers={"User-Agent": "belleias-watch-export"})
-        with urllib.request.urlopen(request, timeout=120) as response:
-            page = json.load(response)["results"]
+        page = get_json(OBIS_SEARCH, params, timeout=120)["results"]
         if not page:
             break
         rows += [{k: r.get(k) for k in TRACK_FIELDS} for r in page]

@@ -74,7 +74,7 @@ def test_feeding_records_keep_dated_sightings_in_the_box():
         {"year": 2020, "month": 2, "day": 3, "decimalLatitude": -48.0, "decimalLongitude": -36.5, "datasetKey": "x"},
     ]
     (r,) = feeding_records(rows)
-    assert r == occurrences.Record("Feeding ground", dt.date(2020, 2, 3), "hw",
+    assert r == occurrences.Record("feeding-ground", dt.date(2020, 2, 3), "hw",
                                    "https://happywhale.com/individual/7", -54.3, -36.5)
 
 
