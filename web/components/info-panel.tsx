@@ -1,10 +1,11 @@
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Formatters } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import { connections, forecast, getCalendarYears, getSeasonalSpread, getYearRound, meta, population, seasons, southRegion } from "@/lib/map-data";
+import { connections, forecast, getBreedingGrounds, getCalendarYears, getSeasonalSpread, getYearRound, meta, population, seasons, southRegion } from "@/lib/map-data";
 import { AreaOnly, PeriodCount, PeriodNote } from "./filters";
 import { LanguageSwitcher } from "./language-switcher";
 import { PeriodCalendar } from "./period-calendar";
+import { RegionCalendar } from "./region-calendar";
 import { SeasonalChart } from "./seasonal-chart";
 import { ThemeSwitcher } from "./theme-switcher";
 import styles from "./info-panel.module.css";
@@ -17,6 +18,7 @@ export function InfoPanel({ locale, dict, format }: Props) {
   const contributors = meta.contributors.replace(/ and others$/, ` ${dict.credits.andOthers}`);
   const calendar = getCalendarYears(format);
   const yearRound = getYearRound(format, dict.calendar.feedingGround);
+  const breeding = getBreedingGrounds(format, dict.world.grounds);
 
   return (
     <aside className={styles.panel} aria-labelledby="panel-title">
@@ -183,6 +185,22 @@ export function InfoPanel({ locale, dict, format }: Props) {
       </AreaOnly>
 
       <AreaOnly area="world">
+        <section className={styles.card} aria-labelledby="breeding-title">
+          <h2 id="breeding-title" className={styles.cardTitle}>
+            {dict.world.title}
+          </h2>
+          <p className={styles.sub}>{dict.world.sub(breeding.firstSeason)}</p>
+          <PeriodNote>{dict.filters.notFiltered}</PeriodNote>
+          <RegionCalendar
+            rows={breeding.rows}
+            text={{ ...dict.calendar, region: dict.world.ground, records: dict.world.sightings, cell: dict.world.cell, legend: dict.world.legend }}
+            format={format}
+            labelledBy="breeding-title"
+          />
+          <p className={styles.note}>{dict.world.hemisphere}</p>
+          <p className={styles.note}>{dict.world.note}</p>
+        </section>
+
         <section className={styles.card} aria-labelledby="world-title">
           <h2 id="world-title" className={styles.cardTitle}>
             {dict.filters.areas.world}
@@ -206,6 +224,7 @@ export function InfoPanel({ locale, dict, format }: Props) {
             <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>,
           )}
         </p>
+        <p>{dict.credits.breeding(<a href="https://www.gbif.org/">GBIF</a>)}</p>
         <p>
           {dict.credits.map(
             <a href="https://openfreemap.org/">OpenFreeMap</a>,

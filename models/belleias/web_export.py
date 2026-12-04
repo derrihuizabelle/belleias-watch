@@ -14,6 +14,8 @@ Two layers, both from the cleaned GBIF humpback records (occurrences.py):
     the feeding ground, so the South Atlantic view shows the whole yearly cycle.
   * connections: the same Individual (Happywhale photo-ID) seen off Brazil and
     in the South Georgia / South Sandwich feeding ground, fetched from GBIF.
+  * breeding_grounds: each month's share of sightings since 2015 in eight
+    breeding grounds around the world, from GBIF month facets, for the World Area.
 
 The forecast and population outputs are copied in if they exist, so the page
 can show them next to the map. Run after the models:
@@ -28,7 +30,9 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from belleias.occurrences import DATA_DIR, feeding_records, fetch_feeding, in_feeding_ground, load
+from belleias.occurrences import (
+    BREEDING_GROUNDS, DATA_DIR, feeding_records, fetch_breeding_months, fetch_feeding, in_feeding_ground, load,
+)
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "map.json"
 # Fetched by the page only when the visitor picks a period, so the first load stays small.
@@ -231,6 +235,22 @@ def connections(brazil, feeding):
     return {"individuals": identified, "lines": lines}
 
 
+def breeding_grounds(counts):
+    """Per breeding ground, in BREEDING_GROUNDS order: its box centre, hemisphere,
+    sightings and each month's share of them (January first), from `counts`
+    ({id: twelve monthly counts}, see occurrences.fetch_breeding_months)."""
+    out = []
+    for ground in BREEDING_GROUNDS:
+        south, north, west, east = ground["box"]
+        months = counts[ground["id"]]
+        total = sum(months)
+        out.append({"id": ground["id"], "north": ground["north"], "lat": (south + north) / 2, "lon": (west + east) / 2,
+                    "records": total,
+                    "months": [{"month": m, "records": n, "share": round(n / total, 3) if total else 0.0}
+                               for m, n in enumerate(months, 1)]})
+    return out
+
+
 def read_prediction(name):
     path = DATA_DIR / "predictions" / name
     return json.loads(path.read_text()) if path.exists() else None
@@ -251,6 +271,7 @@ def main():
         "season_dates": read_prediction("season_dates.json"),
         "population": read_prediction("population.json"),
         "connections": connections(records, feeding),
+        "breeding_grounds": {"first_season": FIRST_SEASON, "grounds": breeding_grounds(fetch_breeding_months())},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1))

@@ -77,6 +77,32 @@ export const pt: Dictionary = {
       </>
     ),
   },
+  world: {
+    title: "A Temporada em Oito Áreas de Reprodução",
+    sub: (since) => `Parcela de cada mês nos avistamentos de jubarte desde ${since}`,
+    grounds: {
+      brazil: "Brasil",
+      gabon: "Golfo da Guiné / Gabão",
+      madagascar: "Madagascar / Moçambique",
+      "west-australia": "Austrália Ocidental",
+      "east-australia": "Austrália Oriental",
+      "colombia-ecuador": "Colômbia / Equador",
+      hawaii: "Havaí",
+      caribbean: "Caribe",
+    },
+    ground: "Área de reprodução",
+    sightings: (count) => `${count} avistamentos`,
+    cell: (ground, month, share, sightings) => `${ground}, ${month}: ${share} dos seus avistamentos (${sightings})`,
+    legend: "Parcela dos avistamentos de cada área de reprodução",
+    hemisphere: (
+      <>
+        <strong>Havaí e Caribe, as duas últimas linhas, ficam no hemisfério norte</strong>: lá o inverno vai de janeiro
+        a abril, então o pico deles acontece quando as seis áreas do sul estão calmas (junho a outubro), e vice-versa.
+        Cada linha usa sua própria escala.
+      </>
+    ),
+    note: "As contagens são avistamentos do GBIF por mês dentro de um retângulo em volta de cada área de reprodução, então também refletem onde as pessoas procuram, não só onde as baleias estão.",
+  },
   credits: {
     sightings: (gbif, license): ReactNode => (
       <>
@@ -87,6 +113,12 @@ export const pt: Dictionary = {
     connections: (happywhale, gbif, license): ReactNode => (
       <>
         Conexões: fotoidentificação do {happywhale} via {gbif}, {license}.
+      </>
+    ),
+    breeding: (gbif): ReactNode => (
+      <>
+        Áreas de reprodução: contagens mensais de dados de ocorrência do {gbif}, cada uma sob a licença de quem publicou
+        (CC0, CC BY 4.0 ou CC BY-NC 4.0).
       </>
     ),
     andOthers: "e outros",
@@ -111,7 +143,7 @@ export const pt: Dictionary = {
     onlyIn: { brazil: "Só na área Brasil", "south-atlantic": "Só na área Atlântico Sul", world: "Só na área Mundo" },
     comingSoon: {
       world:
-        "Em breve aqui: a temporada de oito áreas de reprodução lado a lado e rastreamentos por satélite de baleias de outras populações.",
+        "Em breve aqui: rastreamentos por satélite de baleias de outras populações.",
     },
   },
   map: {

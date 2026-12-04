@@ -1,7 +1,16 @@
 import "server-only";
 import raw from "@/public/data/map.json";
+import type { Dictionary } from "./dictionaries";
 import type { Formatters } from "./format";
-import { withAges, type CalendarYears, type Connection, type Period, type Sighting, type SightingPoint } from "./period";
+import {
+  withAges,
+  type CalendarRow,
+  type CalendarYears,
+  type Connection,
+  type Period,
+  type Sighting,
+  type SightingPoint,
+} from "./period";
 
 // map.json is produced by models/belleias/web_export.py and read at build time.
 // Everything here runs on the server; only the small derived shapes below
@@ -53,10 +62,12 @@ export type MapLayers = {
   bounds: [[number, number], [number, number]];
   /** South Atlantic Area: one line per Individual photographed off Brazil and in the feeding ground. */
   connections: Connection[];
+  /** World Area: one marker per breeding ground, labelled with its name; `recordsText` shows on hover. */
+  breedingGrounds: CentreMarker[];
 };
 
 /** Language-neutral layers, computed once; labels are added per locale by `getMapLayers`. */
-type RawMapLayers = Omit<MapLayers, "newestLabel" | "oldestLabel" | "centres"> & {
+type RawMapLayers = Omit<MapLayers, "newestLabel" | "oldestLabel" | "centres" | "breedingGrounds"> & {
   newestDate: string;
   oldestDate: string;
   centres: Omit<MapLayers["centres"], "markers"> & { markers: (Omit<CentreMarker, "label" | "recordsText"> & CalendarMeta)[] };
@@ -97,6 +108,11 @@ const data = raw as unknown as {
     };
   };
   connections: { individuals: { brazil: number; feeding_ground: number }; lines: Connection[] };
+  /** World Area: GBIF sightings per month since `first_season` in a box around each breeding ground; northern ones last. */
+  breeding_grounds: {
+    first_season: number;
+    grounds: { id: string; north: boolean; lat: number; lon: number; records: number; months: { month: number; records: number; share: number }[] }[];
+  };
 };
 
 function buildMapLayers(): RawMapLayers {
@@ -146,11 +162,19 @@ function buildMapLayers(): RawMapLayers {
 
 const rawMapLayers = buildMapLayers();
 
-/** `recordsLabel` words a count, e.g. "134 records"; it comes from the locale dictionary. */
-export function getMapLayers(format: Formatters, recordsLabel: (count: string) => string): MapLayers {
+/** Labels come from the locale dictionary, e.g. "134 records" and the breeding grounds' names. */
+export function getMapLayers(format: Formatters, dict: Dictionary): MapLayers {
   const { newestDate, oldestDate, centres, ...rest } = rawMapLayers;
+  const recordsLabel = dict.calendar.records;
   return {
     ...rest,
+    breedingGrounds: data.breeding_grounds.grounds.map((g) => ({
+      label: dict.world.grounds[g.id],
+      recordsText: dict.world.sightings(format.whole(g.records)),
+      lat: g.lat,
+      lon: g.lon,
+      records: g.records,
+    })),
     newestLabel: format.date(newestDate),
     oldestLabel: format.date(oldestDate),
     centres: {
@@ -207,6 +231,18 @@ export const getCalendarYears = (format: Formatters): { monthLabels: string[]; r
 export const getYearRound = (format: Formatters, feedingGround: string): { monthLabels: string[]; regions: CalendarYears } => ({
   monthLabels: Array.from({ length: 12 }, (_, i) => format.month(i + 1)),
   regions: data.year_round.map((r) => ({ region: r.region === "Feeding ground" ? feedingGround : r.region, years: r.years })),
+});
+
+/** The World Area chart: each breeding ground's monthly shares, all seasons since `firstSeason` (it does not follow the period). */
+export const getBreedingGrounds = (format: Formatters, names: Record<string, string>) => ({
+  firstSeason: data.breeding_grounds.first_season,
+  rows: data.breeding_grounds.grounds.map(
+    (g): CalendarRow => ({
+      region: names[g.id],
+      records: g.records,
+      months: g.months.map((m) => ({ label: format.month(m.month), records: m.records, share: m.share })),
+    }),
+  ),
 });
 
 /** Counts for the connections card; `dates` lets the card follow the period on the client. */

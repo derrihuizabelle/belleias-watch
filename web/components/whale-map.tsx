@@ -33,6 +33,8 @@ const LAYER_GROUPS = {
   seasonal: ["centre-path", "centre-markers", "centre-labels"],
   // The wide, transparent hit line makes the thin connections easy to hover and tap.
   connections: ["connections", "connections-hit"],
+  // No toggle: the breeding grounds are what the World Area is about (the panel charts their season).
+  breeding: ["breeding-grounds", "breeding-labels"],
 } as const;
 type LayerGroup = keyof typeof LAYER_GROUPS;
 type Visibility = Record<LayerGroup, boolean>;
@@ -43,6 +45,7 @@ const LAYER_AREAS: Record<LayerGroup, readonly Area[]> = {
   // A coastal summary: only readable at the Brazil zoom.
   seasonal: ["brazil"],
   connections: ["south-atlantic"],
+  breeding: ["world"],
 };
 
 /** What the map shows: the visitor's toggles, minus the groups the Area does not offer. */
@@ -58,9 +61,11 @@ const AREA_BOUNDS: Record<Exclude<Area, "brazil">, [[number, number], [number, n
     [-70, -62],
     [20, 5],
   ],
+  // The map cannot zoom out past the world's height, so the box only sets the centre: west of 0° so Hawaii
+  // clears the filter box on a wide map; Australia then shows on the world copy below the box.
   world: [
-    [-180, -65],
-    [180, 72],
+    [-190, -65],
+    [135, 72],
   ],
 };
 const boundsFor = (area: Area, layers: MapLayers) => (area === "brazil" ? layers.bounds : AREA_BOUNDS[area]);
@@ -154,6 +159,13 @@ function overlaySources(layers: MapLayers, latest: LatestSightings, links: Conne
   return {
     sightings: { type: "geojson", data: sightingsData(latest) },
     connections: { type: "geojson", data: connectionsData(links) },
+    "breeding-grounds": {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: layers.breedingGrounds.map((g) => point(g.lon, g.lat, { label: g.label, recordsText: g.recordsText, records: g.records })),
+      },
+    },
     "centre-path": {
       type: "geojson",
       data: {
@@ -208,6 +220,20 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
       paint: { "line-color": c.connection, "line-width": 14, "line-opacity": 0 },
     },
     {
+      id: "breeding-grounds",
+      type: "circle",
+      source: "breeding-grounds",
+      layout: { visibility: vis("breeding") },
+      paint: {
+        // Area follows the sightings behind each ground (a few hundred to tens of thousands).
+        "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "records"]], 30, 6, 190, 15],
+        "circle-color": c.season,
+        "circle-opacity": 0.35,
+        "circle-stroke-color": c.season,
+        "circle-stroke-width": 2,
+      },
+    },
+    {
       id: "sightings",
       type: "circle",
       source: "sightings",
@@ -220,6 +246,21 @@ function overlayLayers(layers: MapLayers, theme: Theme, visible: Visibility): La
         "circle-stroke-color": c.stroke,
         "circle-stroke-width": 1,
       },
+    },
+    {
+      id: "breeding-labels",
+      type: "symbol",
+      source: "breeding-grounds",
+      layout: {
+        visibility: vis("breeding"),
+        "text-field": ["get", "label"],
+        "text-font": LABEL_FONT,
+        "text-size": 12,
+        "text-variable-anchor": ["top", "bottom", "left", "right"],
+        "text-radial-offset": 1.3,
+        "text-max-width": 8,
+      },
+      paint: { "text-color": c.season, "text-halo-color": c.halo, "text-halo-width": 2 },
     },
     {
       id: "centre-path",
@@ -324,7 +365,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
   const { map: text, filters: filtersText } = clientDictionaries[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true, connections: true });
+  const [visible, setVisible] = useState<Visibility>({ latest: true, seasonal: true, connections: true, breeding: true });
   // Read at load time so a toggle flipped before the map is ready still applies.
   const visibleRef = useRef(visible);
   const area = useArea();
@@ -444,7 +485,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
           const props = feature.properties as
             | { date: string; region: string }
             | { label: string; recordsText: string };
-          // A sighting shows its date and region; a seasonal node, its region and record count.
+          // A sighting shows its date and region; a seasonal node or breeding ground, its name and count.
           const content =
             "date" in props
               ? popupContent(formatDate(props.date), props.region)
@@ -455,7 +496,7 @@ export function WhaleMap({ layers, locale, seasons }: Props) {
             .addTo(map);
         };
         // Layer-bound listeners live on the map, so they survive basemap swaps.
-        for (const layer of ["sightings", "centre-markers", "connections-hit"]) {
+        for (const layer of ["sightings", "centre-markers", "connections-hit", "breeding-grounds"]) {
           map.on("mousemove", layer, (e) => {
             map!.getCanvas().style.cursor = "pointer";
             showPopup(e);

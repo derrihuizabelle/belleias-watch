@@ -1,5 +1,7 @@
 import datetime as dt
 
+import pytest
+
 from belleias.occurrences import Record
 from belleias.web_export import calendar, latest, seasonal, seasonal_path, yearly_sightings
 
@@ -147,3 +149,23 @@ def test_year_round_adds_the_feeding_ground_row_with_twelve_months():
     abrolhos = rows[2]
     assert abrolhos["years"]["2021"][0] == 1 and abrolhos["records"] == 4  # off-season months count too
     assert sum(m["share"] for m in abrolhos["months"]) == 1.0
+
+
+def test_breeding_grounds_shares_sum_to_one_per_ground():
+    from belleias.occurrences import BREEDING_GROUNDS
+    from belleias.web_export import breeding_grounds
+    counts = {g["id"]: [3, 1, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0] for g in BREEDING_GROUNDS}
+    counts["hawaii"] = [0] * 12  # a ground without sightings keeps zero shares
+    grounds = breeding_grounds(counts)
+    assert [g["id"] for g in grounds] == [g["id"] for g in BREEDING_GROUNDS]
+    assert len(grounds) == 8
+    for g in grounds:
+        assert [m["month"] for m in g["months"]] == list(range(1, 13))
+        if g["id"] == "hawaii":
+            assert g["records"] == 0 and all(m["share"] == 0 for m in g["months"])
+        else:
+            assert g["records"] == 11
+            assert sum(m["share"] for m in g["months"]) == pytest.approx(1, abs=0.002)
+    brazil = grounds[0]
+    south, north, west, east = BREEDING_GROUNDS[0]["box"]
+    assert brazil["lat"] == (south + north) / 2 and brazil["lon"] == (west + east) / 2

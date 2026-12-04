@@ -12,7 +12,7 @@ export default async function Home() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);
   const format = getFormatters(locale);
-  const layers = getMapLayers(format, dict.calendar.records);
+  const layers = getMapLayers(format, dict);
 
   return (
     <main className={styles.layout}>

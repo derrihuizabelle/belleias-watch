@@ -78,6 +78,32 @@ export const es: Dictionary = {
       </>
     ),
   },
+  world: {
+    title: "La Temporada en Ocho Zonas de Reproducción",
+    sub: (since) => `Proporción de cada mes en los avistamientos de jorobada desde ${since}`,
+    grounds: {
+      brazil: "Brasil",
+      gabon: "Golfo de Guinea / Gabón",
+      madagascar: "Madagascar / Mozambique",
+      "west-australia": "Australia Occidental",
+      "east-australia": "Australia Oriental",
+      "colombia-ecuador": "Colombia / Ecuador",
+      hawaii: "Hawái",
+      caribbean: "Caribe",
+    },
+    ground: "Zona de reproducción",
+    sightings: (count) => `${count} avistamientos`,
+    cell: (ground, month, share, sightings) => `${ground}, ${month}: ${share} de sus avistamientos (${sightings})`,
+    legend: "Proporción de los avistamientos de cada zona de reproducción",
+    hemisphere: (
+      <>
+        <strong>Hawái y el Caribe, las dos últimas filas, están en el hemisferio norte</strong>: allí el invierno va de
+        enero a abril, así que su pico llega cuando las seis zonas del sur están tranquilas (junio a octubre), y al
+        revés. Cada fila usa su propia escala.
+      </>
+    ),
+    note: "Los conteos son avistamientos de GBIF por mes dentro de un rectángulo alrededor de cada zona de reproducción, así que también reflejan dónde mira la gente, no solo dónde están las ballenas.",
+  },
   credits: {
     sightings: (gbif, license): ReactNode => (
       <>
@@ -88,6 +114,12 @@ export const es: Dictionary = {
     connections: (happywhale, gbif, license): ReactNode => (
       <>
         Conexiones: fotoidentificación de {happywhale} vía {gbif}, {license}.
+      </>
+    ),
+    breeding: (gbif): ReactNode => (
+      <>
+        Zonas de reproducción: conteos mensuales de datos de presencia de {gbif}, cada uno bajo la licencia de quien lo
+        publicó (CC0, CC BY 4.0 o CC BY-NC 4.0).
       </>
     ),
     andOthers: "y otros",
@@ -112,7 +144,7 @@ export const es: Dictionary = {
     onlyIn: { brazil: "Solo en el área Brasil", "south-atlantic": "Solo en el área Atlántico Sur", world: "Solo en el área Mundo" },
     comingSoon: {
       world:
-        "Próximamente aquí: la temporada de ocho zonas de reproducción lado a lado y rastreos satelitales de ballenas de otras poblaciones.",
+        "Próximamente aquí: rastreos satelitales de ballenas de otras poblaciones.",
     },
   },
   map: {

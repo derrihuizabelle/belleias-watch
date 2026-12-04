@@ -117,3 +117,52 @@ def feeding_records(rows):
         if in_feeding_ground(lat, lon):
             out.append(Record("Feeding ground", date, row["datasetKey"], row.get("organismID") or "", lat, lon))
     return out
+
+
+# Eight breeding grounds for the World Area, after the IWC breeding stocks
+# (A Brazil, B Gulf of Guinea/Gabon, C Madagascar/Mozambique, D West Australia,
+# E1 East Australia, G Colombia/Ecuador) plus Hawaii and the Caribbean.
+# Boxes are (south, north, west, east); `north` marks the northern-hemisphere grounds.
+BREEDING_GROUNDS = [
+    {"id": "brazil", "box": (-27.0, -3.0, -50.0, -32.0), "north": False},
+    {"id": "gabon", "box": (-10.0, 6.0, 0.0, 14.0), "north": False},
+    {"id": "madagascar", "box": (-27.0, -10.0, 32.0, 51.0), "north": False},
+    {"id": "west-australia", "box": (-23.0, -12.0, 112.0, 130.0), "north": False},
+    {"id": "east-australia", "box": (-25.0, -14.0, 145.0, 155.0), "north": False},
+    {"id": "colombia-ecuador", "box": (-5.0, 8.5, -84.0, -77.0), "north": False},
+    {"id": "hawaii", "box": (18.0, 23.0, -161.0, -154.0), "north": True},
+    {"id": "caribbean", "box": (10.5, 22.0, -72.0, -59.0), "north": True},
+]
+BREEDING_RAW = RAW_DIR / "gbif_humpback_breeding_months.json"
+BREEDING_FIRST_YEAR = 2015
+
+
+def month_counts(page):
+    """Twelve monthly counts (January first) from a GBIF search response with a month facet."""
+    counts = [0] * 12
+    for facet in page.get("facets", []):
+        for c in facet["counts"]:
+            counts[int(c["name"]) - 1] = c["count"]
+    return counts
+
+
+def fetch_breeding_months(path=BREEDING_RAW):
+    """Humpback sightings per month since 2015 in each breeding-ground box, from
+    GBIF month facets (one small request per ground, no download). Cached in
+    `path`; grounds missing from the cache are fetched. Delete it to refresh."""
+    cached = json.loads(path.read_text()) if path.exists() else {}
+    missing = [g for g in BREEDING_GROUNDS if g["id"] not in cached]
+    for ground in missing:
+        south, north, west, east = ground["box"]
+        query = urllib.parse.urlencode({
+            "taxonKey": HUMPBACK_TAXON, "decimalLatitude": f"{south},{north}",
+            "decimalLongitude": f"{west},{east}", "year": f"{BREEDING_FIRST_YEAR},{dt.date.today().year}",
+            "limit": 0, "facet": "month", "facetLimit": 12,
+        })
+        request = urllib.request.Request(f"{GBIF_SEARCH}?{query}", headers={"User-Agent": "belleias-watch-export"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            cached[ground["id"]] = month_counts(json.load(response))
+    if missing:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cached))
+    return cached

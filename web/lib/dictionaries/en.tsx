@@ -78,6 +78,33 @@ export const en = {
       </>
     ),
   },
+  world: {
+    title: "The Season in Eight Breeding Grounds",
+    sub: (since: number) => `Each month’s share of humpback sightings since ${since}`,
+    grounds: {
+      brazil: "Brazil",
+      gabon: "Gulf of Guinea / Gabon",
+      madagascar: "Madagascar / Mozambique",
+      "west-australia": "West Australia",
+      "east-australia": "East Australia",
+      "colombia-ecuador": "Colombia / Ecuador",
+      hawaii: "Hawaii",
+      caribbean: "Caribbean",
+    } as Record<string, string>,
+    ground: "Breeding ground",
+    sightings: (count: string) => `${count} sightings`,
+    cell: (ground: string, month: string, share: string, sightings: string) =>
+      `${ground}, ${month}: ${share} of its sightings (${sightings})`,
+    legend: "Share of each breeding ground’s sightings",
+    hemisphere: (
+      <>
+        <strong>Hawaii and the Caribbean, the last two rows, are in the northern hemisphere</strong>: winter there runs
+        January to April, so they peak while the six southern grounds are quiet (June to October), and the other way
+        round. Each row uses its own scale.
+      </>
+    ),
+    note: "Counts are GBIF sightings per month inside a box around each breeding ground, so they also reflect where people look, not only where whales are.",
+  },
   credits: {
     sightings: (gbif: ReactNode, license: ReactNode): ReactNode => (
       <>
@@ -88,6 +115,12 @@ export const en = {
     connections: (happywhale: ReactNode, gbif: ReactNode, license: ReactNode): ReactNode => (
       <>
         Connections: {happywhale} photo-identification via {gbif}, {license}.
+      </>
+    ),
+    breeding: (gbif: ReactNode): ReactNode => (
+      <>
+        Breeding grounds: monthly counts of {gbif} occurrence data, each under its publisher’s licence (CC0, CC BY 4.0
+        or CC BY-NC 4.0).
       </>
     ),
     andOthers: "and others",
@@ -112,7 +145,7 @@ export const en = {
     onlyIn: { brazil: "Only in the Brazil area", "south-atlantic": "Only in the South Atlantic area", world: "Only in the World area" },
     comingSoon: {
       world:
-        "Coming here: the season of eight breeding grounds side by side, and satellite tracks of whales from other populations.",
+        "Coming here: satellite tracks of whales from other populations.",
     },
   },
   map: {

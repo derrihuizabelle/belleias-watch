@@ -76,3 +76,10 @@ def test_feeding_records_keep_dated_sightings_in_the_box():
     (r,) = feeding_records(rows)
     assert r == occurrences.Record("Feeding ground", dt.date(2020, 2, 3), "hw",
                                    "https://happywhale.com/individual/7", -54.3, -36.5)
+
+
+def test_month_counts_reads_a_gbif_month_facet_into_twelve_months():
+    from belleias.occurrences import month_counts
+    page = {"count": 15, "facets": [{"field": "MONTH", "counts": [{"name": "2", "count": 12}, {"name": "12", "count": 3}]}]}
+    assert month_counts(page) == [0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]
+    assert month_counts({"count": 0, "facets": []}) == [0] * 12
