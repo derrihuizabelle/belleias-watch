@@ -15,7 +15,9 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>. It redirects to `/en`, `/pt` or `/es`.
+Then open <http://localhost:3000/belleias>. It redirects to `/belleias/en`, `/pt` or `/es`.
+
+The app runs under the `/belleias` base path because it is served at `izabelle.dev/belleias`: the portfolio rewrites that path to this project (Next.js multi-zones). Change it in `next.config.ts` and `lib/base-path.ts` together.
 
 `npm run build && npm start` serves the production build. `npm run lint` runs ESLint.
 
