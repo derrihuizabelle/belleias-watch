@@ -31,7 +31,11 @@ export function InfoPanel({ locale, dict, format }: Props) {
         <h1 id="panel-title" className={styles.title} translate="no">
           Belleias Watch
         </h1>
-        <p className={styles.lede}>{dict.lede}</p>
+        {(["brazil", "south-atlantic", "world"] as const).map((area) => (
+          <AreaOnly key={area} area={area}>
+            <p className={styles.lede}>{dict.lede[area]}</p>
+          </AreaOnly>
+        ))}
       </header>
 
       {/* Cards per Area: Brazil keeps the original page; later Areas add their own cards. */}

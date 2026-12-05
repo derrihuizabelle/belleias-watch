@@ -13,7 +13,12 @@ export const en = {
     theme: "Theme",
     themes: { light: "Light", dark: "Dark", system: "Automatic" },
   },
-  lede: "Humpback whales on the Brazilian coast",
+  /** Subtitle under the title, per Area. */
+  lede: {
+    brazil: "Humpback whales on the Brazilian coast",
+    "south-atlantic": "Humpback whales between the Brazilian coast and the South Georgia feeding ground",
+    world: "Humpback whales in breeding grounds around the world",
+  },
   forecast: {
     title: (season: number) => `${season} Season Forecast`,
     phases: { start: "Start", peak: "Peak", end: "End" },

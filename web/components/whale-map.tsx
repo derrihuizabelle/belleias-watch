@@ -63,18 +63,24 @@ const AREA_BOUNDS: Record<Exclude<Area, "brazil">, [[number, number], [number, n
     [-70, -62],
     [20, 5],
   ],
-  // The map cannot zoom out past the world's height, so the box only sets the centre: west of 0° so Hawaii
-  // clears the filter box on a wide map; Australia then shows on the world copy below the box.
+  // The map cannot zoom out past the world's height, so the box only sets the centre. It starts east of
+  // Africa (35°E): the filter box then covers land with no breeding ground, and everything else runs east from
+  // Australia across the Pacific and the Americas to Africa and Madagascar.
   world: [
-    [-190, -65],
-    [135, 72],
+    [35, -65],
+    [395, 72],
   ],
 };
 const boundsFor = (area: Area, layers: MapLayers) => (area === "brazil" ? layers.bounds : AREA_BOUNDS[area]);
 const FIT_PADDING = { top: 64, right: 56, bottom: 48, left: 40 };
 /** The filter box covers part of the wide Areas: they fit to its right on a wide map, below it on a small one. */
 const fitPadding = (area: Area, mapWidth: number) =>
-  area === "brazil" ? FIT_PADDING : mapWidth > 760 ? { ...FIT_PADDING, left: 300 } : { ...FIT_PADDING, top: 180 };
+  area === "brazil"
+    ? FIT_PADDING
+    : mapWidth <= 760
+      ? { ...FIT_PADDING, top: 180 }
+      : // World is centred so the box covers empty land (see AREA_BOUNDS); South Atlantic fits to its right.
+        area === "world" ? FIT_PADDING : { ...FIT_PADDING, left: 300 };
 
 /** The sightings layer's data: the server's latest, or the latest of the chosen period. */
 type LatestSightings = Pick<MapLayers, "sightings" | "maxAgeDays" | "newestLabel" | "oldestLabel">;
@@ -170,7 +176,7 @@ function tracksData(tracks: Track[]) {
     type: "FeatureCollection" as const,
     features: tracks.map((t) => ({
       type: "Feature" as const,
-      geometry: { type: "LineString" as const, coordinates: t.coords },
+      geometry: { type: "MultiLineString" as const, coordinates: t.segments },
       properties: { site: t.site, from: t.years[0], to: t.years[1] },
     })),
   };

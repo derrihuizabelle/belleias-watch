@@ -12,7 +12,11 @@ export const es: Dictionary = {
     theme: "Tema",
     themes: { light: "Claro", dark: "Oscuro", system: "Automático" },
   },
-  lede: "Ballenas jorobadas en la costa brasileña",
+  lede: {
+    brazil: "Ballenas jorobadas en la costa brasileña",
+    "south-atlantic": "Ballenas jorobadas entre la costa brasileña y la zona de alimentación de Georgia del Sur",
+    world: "Ballenas jorobadas en las zonas de reproducción del mundo",
+  },
   forecast: {
     title: (season) => `Pronóstico de la temporada ${season}`,
     phases: { start: "Inicio", peak: "Pico", end: "Fin" },

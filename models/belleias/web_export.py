@@ -250,34 +250,64 @@ def breeding_grounds(counts):
     return out
 
 
+# A gap longer than this, in days or km between two kept positions, splits a
+# track: a straight line across it would draw a path nobody observed.
+TRACK_GAP_DAYS = 3
+TRACK_GAP_KM = 300
+
+
+def _km(a, b):
+    """Great-circle distance between two [lon, lat] points."""
+    lat1, lat2 = math.radians(a[1]), math.radians(b[1])
+    cos = (math.sin(lat1) * math.sin(lat2)
+           + math.cos(lat1) * math.cos(lat2) * math.cos(math.radians(b[0] - a[0])))
+    return 6371 * math.acos(max(-1.0, min(1.0, cos)))
+
+
+def _when(event_date):
+    """RAATD dates are not always zero-padded ("2013-2-6T05:30"): parse them so
+    positions sort in time order and group by day."""
+    date, _, time = event_date.partition("T")
+    y, m, d = (int(x) for x in date.split("-")[:3])
+    hh, mm, ss = ([int(float(x)) for x in time[:8].split(":")] + [0, 0, 0])[:3] if time else (0, 0, 0)
+    return dt.datetime(y, m, d, hh, mm, ss)
+
+
 def tracks(rows):
     """One track per tagged whale (RAATD `eventRemarks` "individual_id= X |..."):
     its first position of each day in time order plus its very last one, as
     [lon, lat] with longitudes unwrapped so a track crossing 180° stays one line,
-    and its tagging site and first/last year."""
+    split into segments wherever the tag went quiet (TRACK_GAP_DAYS) or the next
+    position is too far to have been swum in that time (TRACK_GAP_KM), and its
+    tagging site and first/last year."""
     by_individual = defaultdict(list)
     for row in rows:
         individual = row["eventRemarks"].split("|")[0].removeprefix("individual_id=").strip()
         by_individual[individual].append(row)
     out = []
     for individual in sorted(by_individual):
-        points = sorted(by_individual[individual], key=lambda r: r["eventDate"])
+        points = sorted(by_individual[individual], key=lambda r: _when(r["eventDate"]))
         days = {}
         for r in points:
-            days.setdefault(r["eventDate"][:10], r)
+            days.setdefault(_when(r["eventDate"]).date(), r)
         kept = list(days.values())
         if kept[-1] is not points[-1]:
             kept.append(points[-1])
-        coords, previous = [], None
+        segments, previous, previous_day = [[]], None, None
         for r in kept:
             lon = r["decimalLongitude"]
             if previous is not None:
-                lon += 360 * round((previous - lon) / 360)
-            coords.append([round(lon, 2), round(r["decimalLatitude"], 2)])
-            previous = lon
-        out.append({"site": points[0]["locality"], "years": [int(points[0]["eventDate"][:4]),
-                                                            int(points[-1]["eventDate"][:4])],
-                    "coords": coords})
+                lon += 360 * round((previous[0] - lon) / 360)
+            point = [round(lon, 2), round(r["decimalLatitude"], 2)]
+            day = _when(r["eventDate"]).date()
+            if previous is not None and ((day - previous_day).days > TRACK_GAP_DAYS
+                                         or _km(previous, point) > TRACK_GAP_KM):
+                segments.append([])
+            segments[-1].append(point)
+            previous, previous_day = point, day
+        out.append({"site": points[0]["locality"], "years": [_when(points[0]["eventDate"]).year,
+                                                            _when(points[-1]["eventDate"]).year],
+                    "segments": segments})
     return out
 
 

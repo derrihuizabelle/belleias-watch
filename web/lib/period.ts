@@ -79,7 +79,8 @@ export type Connection = {
 };
 
 /** One tagged whale's satellite Track (tracks.json, see web_export.tracks): [lon, lat] once a day. */
-export type Track = { site: string; years: [number, number]; coords: [number, number][] };
+/** One tagged whale; `segments` break wherever the tag went quiet, so no line crosses an unobserved gap. */
+export type Track = { site: string; years: [number, number]; segments: [number, number][][] };
 
 /** Whether any of `dates` falls in the period (a connection shows when either of its two sightings does). */
 export const inPeriod = (dates: readonly string[], period: Period) => dates.some((date) => inSeasons(date, period));

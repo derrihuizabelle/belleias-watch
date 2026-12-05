@@ -183,14 +183,29 @@ def test_tracks_keep_one_position_per_day_with_first_and_last_and_metadata():
             obis("b", "2010-02-01T00:00:00", -64.0, -62.0, "Antarctic Peninsula")]
     out = {t["site"]: t for t in tracks(rows)}
     eden = out["Eden, New South Wales"]
-    # first of each day, in time order, plus the very last position
-    assert eden["coords"] == [[149.0, -37.0], [150.0, -38.0], [155.0, -60.0], [156.0, -61.0]]
+    # first of each day, in time order, plus the very last position; the two-month
+    # silence between November and January splits the track
+    assert eden["segments"] == [[[149.0, -37.0], [150.0, -38.0]], [[155.0, -60.0], [156.0, -61.0]]]
     assert eden["years"] == [2008, 2009]
     assert out["Antarctic Peninsula"] == {"site": "Antarctic Peninsula", "years": [2010, 2010],
-                                          "coords": [[-62.0, -64.0]]}
+                                          "segments": [[[-62.0, -64.0]]]}
 
 
 def test_tracks_crossing_the_antimeridian_stay_continuous():
     rows = [obis("a", "2008-01-01T00:00:00", -40.0, 179.0), obis("a", "2008-01-02T00:00:00", -41.0, -179.0)]
     (track,) = tracks(rows)
-    assert track["coords"] == [[179.0, -40.0], [181.0, -41.0]]
+    assert track["segments"] == [[[179.0, -40.0], [181.0, -41.0]]]
+
+
+def test_tracks_split_where_the_next_position_is_too_far_to_swim():
+    # Consecutive days, but ~1,100 km apart: no straight line across the gap.
+    rows = [obis("a", "2008-01-01T00:00:00", -40.0, 150.0), obis("a", "2008-01-02T00:00:00", -40.0, 151.0),
+            obis("a", "2008-01-03T00:00:00", -50.0, 151.0), obis("a", "2008-01-04T00:00:00", -50.5, 151.0)]
+    (track,) = tracks(rows)
+    assert track["segments"] == [[[150.0, -40.0], [151.0, -40.0]], [[151.0, -50.0], [151.0, -50.5]]]
+
+
+def test_tracks_sort_dates_that_are_not_zero_padded():
+    rows = [obis("a", "2013-10-1T00:00:00", -41.0, 150.0), obis("a", "2013-2-6T05:30:00", -40.0, 150.0)]
+    (track,) = tracks(rows)
+    assert track["segments"] == [[[150.0, -40.0]], [[150.0, -41.0]]]  # February first; months apart, so split

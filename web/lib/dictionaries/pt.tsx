@@ -12,7 +12,11 @@ export const pt: Dictionary = {
     theme: "Tema",
     themes: { light: "Claro", dark: "Escuro", system: "Automático" },
   },
-  lede: "Baleias-jubarte no litoral brasileiro",
+  lede: {
+    brazil: "Baleias-jubarte no litoral brasileiro",
+    "south-atlantic": "Baleias-jubarte entre o litoral brasileiro e a área de alimentação da Geórgia do Sul",
+    world: "Baleias-jubarte nos lugares de reprodução do mundo",
+  },
   forecast: {
     title: (season) => `Previsão da temporada ${season}`,
     phases: { start: "Início", peak: "Pico", end: "Fim" },
