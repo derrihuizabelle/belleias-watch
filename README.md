@@ -98,7 +98,7 @@ Published estimates for comparison: 16,410 (95% CI 10,563 – 25,495) from a 200
 
 ```bash
 cd models && ../.venv/bin/python -m belleias.web_export   # refresh web/public/data/map.json
-cd web && npm install && npm run dev                      # http://localhost:3000
+cd web && npm install && npm run dev                      # http://localhost:3000/belleias
 ```
 
 - **Latest sightings:** the 300 most recent GBIF records, darker = more recent.

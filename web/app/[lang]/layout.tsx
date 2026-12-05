@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
+import { BASE_PATH } from "@/lib/base-path";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { localeTags, locales } from "@/lib/i18n";
 import { forecast } from "@/lib/map-data";
@@ -23,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: dict.meta.title,
     description: dict.meta.description(forecast.season),
     alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(locales.map((l) => [localeTags[l], `/${l}`])),
+      canonical: `${BASE_PATH}/${locale}`,
+      languages: Object.fromEntries(locales.map((l) => [localeTags[l], `${BASE_PATH}/${l}`])),
     },
   };
 }

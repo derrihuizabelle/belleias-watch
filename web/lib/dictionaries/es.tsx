@@ -12,7 +12,11 @@ export const es: Dictionary = {
     theme: "Tema",
     themes: { light: "Claro", dark: "Oscuro", system: "Automático" },
   },
-  lede: "Ballenas jorobadas en la costa brasileña",
+  lede: {
+    brazil: "Ballenas jorobadas en la costa brasileña",
+    "south-atlantic": "Ballenas jorobadas entre la costa brasileña y la zona de alimentación de Georgia del Sur",
+    world: "Ballenas jorobadas en las zonas de reproducción del mundo",
+  },
   forecast: {
     title: (season) => `Pronóstico de la temporada ${season}`,
     phases: { start: "Inicio", peak: "Pico", end: "Fin" },
@@ -57,6 +61,66 @@ export const es: Dictionary = {
     legend: "Proporción de los registros de cada región",
     caption: (south, records) =>
       `Cada fila usa la escala de su propia región: compara los meses dentro de una fila, no las filas entre sí. El sur (${south}) solo tiene ${records} registros, así que su fila es más irregular; sus dos picos, julio y octubre, encajan con ballenas que pasan hacia el norte y regresan al sur, aunque los avistamientos también reflejan dónde mira la gente, no solo dónde están las ballenas.`,
+    yearTitle: "El año en dos lugares",
+    feedingGround: "Zona de alimentación",
+    cycle:
+      "Cada fila usa su propia escala. Las jorobadas se alimentan alrededor de las islas Georgias del Sur y Sandwich del Sur en el verano austral, de octubre a marzo, y se reúnen frente a Brasil en invierno, de junio a octubre, para aparearse y criar. La fila de la zona de alimentación cuenta todos los avistamientos de jorobada allí, no solo los de ballenas vistas también frente a Brasil.",
+  },
+  connections: {
+    title: "Conexiones",
+    sub: "El mismo individuo fotografiado frente a Brasil y en la zona de alimentación de las islas Georgias del Sur y Sandwich del Sur",
+    count: "Conexiones",
+    offBrazil: "Individuos frente a Brasil",
+    feedingGround: "Individuos en la zona de alimentación",
+    individualsNote: "Individuos fotoidentificados en cada lugar, todas las temporadas.",
+    note: (
+      <>
+        Cada línea une los dos avistamientos más cercanos en el tiempo de un individuo.{" "}
+        <strong>Sus dos extremos están confirmados; el camino entre ellos es desconocido.</strong> Solo cuentan
+        coincidencias exactas de fotoidentificación, y la mayoría de las ballenas se fotografía en solo uno de los dos
+        lugares. Una conexión aparece cuando uno de sus dos avistamientos cae en el Período, así que un extremo puede
+        quedar fuera de él.
+      </>
+    ),
+  },
+  world: {
+    title: "La Temporada en Ocho Zonas de Reproducción",
+    sub: (since) => `Proporción de cada mes en los avistamientos de jorobada desde ${since}`,
+    grounds: {
+      brazil: "Brasil",
+      gabon: "Golfo de Guinea / Gabón",
+      madagascar: "Madagascar / Mozambique",
+      "west-australia": "Australia Occidental",
+      "east-australia": "Australia Oriental",
+      "colombia-ecuador": "Colombia / Ecuador",
+      hawaii: "Hawái",
+      caribbean: "Caribe",
+    },
+    ground: "Zona de reproducción",
+    sightings: (count) => `${count} avistamientos`,
+    cell: (ground, month, share, sightings) => `${ground}, ${month}: ${share} de sus avistamientos (${sightings})`,
+    legend: "Proporción de los avistamientos de cada zona de reproducción",
+    hemisphere: (
+      <>
+        <strong>Hawái y el Caribe, las dos últimas filas, están en el hemisferio norte</strong>: allí el invierno va de
+        enero a abril, así que su pico llega cuando las seis zonas del sur están tranquilas (junio a octubre), y al
+        revés. Cada fila usa su propia escala.
+      </>
+    ),
+    note: "Los conteos son avistamientos de GBIF por mes dentro de un rectángulo alrededor de cada zona de reproducción, así que también reflejan dónde mira la gente, no solo dónde están las ballenas.",
+  },
+  tracks: {
+    title: "Rastreos satelitales",
+    sub: "Otras poblaciones: de la Península Antártica al Pacífico, Australia y Oceanía",
+    count: "Ballenas marcadas",
+    years: "Años",
+    note: (
+      <>
+        Cada línea es el rastreo satelital de una ballena marcada, una posición por día.{" "}
+        <strong>Estas ballenas pertenecen a otras poblaciones, no son las vistas frente a Brasil.</strong> Existen
+        rastreos de ballenas marcadas frente a Brasil, pero no están disponibles de forma abierta.
+      </>
+    ),
   },
   credits: {
     sightings: (gbif, license): ReactNode => (
@@ -65,6 +129,23 @@ export const es: Dictionary = {
       </>
     ),
     records: (contributors) => `Registros de ${contributors}.`,
+    connections: (happywhale, gbif, license): ReactNode => (
+      <>
+        Conexiones: fotoidentificación de {happywhale} vía {gbif}, {license}.
+      </>
+    ),
+    breeding: (gbif): ReactNode => (
+      <>
+        Zonas de reproducción: conteos mensuales de avistamientos de {gbif}, cada uno bajo la licencia de quien lo
+        publicó (CC0, CC BY 4.0 o CC BY-NC 4.0).
+      </>
+    ),
+    tracks: (raatd, license): ReactNode => (
+      <>
+        Rastreos: {raatd}, {license}. Ropert-Coudert Y et al. (2024). The Retrospective Analysis of Antarctic
+        Tracking (Standardised) Data from the Scientific Committee on Antarctic Research. Versión 1.5. SCAR - AntOBIS.
+      </>
+    ),
     andOthers: "y otros",
     map: (openFreeMap, openMapTiles, osm): ReactNode => (
       <>
@@ -73,6 +154,18 @@ export const es: Dictionary = {
     ),
     osm: "© colaboradores de OpenStreetMap",
     generated: (date) => `Datos generados el ${date}.`,
+  },
+  filters: {
+    title: "Filtros",
+    area: "Área",
+    areas: { brazil: "Brasil", "south-atlantic": "Atlántico Sur", world: "Mundo" },
+    period: "Período",
+    from: "Desde",
+    to: "Hasta",
+    periodHint: "Filtra los avistamientos, las conexiones y el calendario por región",
+    notFiltered: "Todas las temporadas: no sigue el período",
+    periodError: "No se pudieron cargar los avistamientos de este período; se muestran los más recientes.",
+    onlyIn: { brazil: "Solo en el área Brasil", "south-atlantic": "Solo en el área Atlántico Sur", world: "Solo en el área Mundo" },
   },
   map: {
     title: "Mapa de avistamientos de ballenas jorobadas en la costa brasileña",
@@ -90,5 +183,16 @@ export const es: Dictionary = {
     seasonalLegend: "Color y grosor: registros de cada tramo",
     fewerRecords: "Menos registros",
     moreRecords: "Más registros",
+    connections: "Conexiones (fotoidentificación)",
+    connectionsHint: (count) => `${count} individuos vistos en los dos lugares`,
+    connectionsLegend: "Extremos confirmados, camino entre ellos desconocido",
+    individual: (id) => `Individuo ${id}`,
+    offBrazil: (date, place) => `Frente a Brasil: ${date}, ${place}`,
+    inFeedingGround: (date) => `Zona de alimentación: ${date}`,
+    tracks: "Rastreos satelitales",
+    tracksHint: (count, years) => `${count} ballenas marcadas, ${years}`,
+    tracksLegend: "Otras poblaciones, no las ballenas vistas frente a Brasil",
+    tracksError: "No se pudieron cargar los rastreos. Recarga para intentarlo de nuevo.",
+    trackYears: (years) => `Rastreo satelital, ${years}`,
   },
 };
